@@ -14,7 +14,14 @@
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <div class="app">
+    <div class="cabinet">
+      <aside class="wing wing-left" aria-hidden="true">
+        <p class="sign">夜市</p>
+        <i class="lantern"></i>
+        <p class="wing-copy">接住<br />彈珠</p>
+        <i class="lantern dim"></i>
+      </aside>
+      <div class="app">
       <header class="top">
         <a class="ghost" href="../">遊戲</a>
         <div class="brand">
@@ -55,9 +62,10 @@
             <p id="banner" class="banner" hidden>加速 ×1.1</p>
             <div id="veil" class="veil">
               <div class="card">
-                <p id="seal" class="seal" hidden>終</p>
+                <div id="seal" class="chop" hidden><span>終</span></div>
                 <p id="kicker" class="kicker">開球</p>
                 <h2 id="veilTitle">破磚</h2>
+                <p id="resultScore" class="result-score" hidden><span>分數</span><strong>0</strong></p>
                 <p id="veilCopy">接住彈珠，把磚打完。每破一塊，球速加一成，接球也不會放慢，上限 16。</p>
                 <button type="button" id="serve" class="cta">發球</button>
                 <p id="veilHint" class="hint">拖動底板，或按 ← →</p>
@@ -74,6 +82,13 @@
       </div>
       <p id="keys" class="keys">← → 移動　空白鍵發球　P 暫停　M 靜音　R 重開</p>
       <p id="live" class="sr" aria-live="polite">開球。每破一塊磚，球速加快一成，上限 16。</p>
+      </div>
+      <aside class="wing wing-right" aria-hidden="true">
+        <p class="sign">破磚</p>
+        <i class="lantern warm"></i>
+        <p class="wing-copy">上限<br />16</p>
+        <i class="lantern"></i>
+      </aside>
     </div>
     <script type="module" src="./main.js"></script>
   </body>

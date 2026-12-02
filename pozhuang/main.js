@@ -37,7 +37,9 @@ const fx = {
   floaters: [],
   ghosts: [],
   trail: [],
+  flashes: [],
   shake: 0,
+  hitStop: 0,
   flash: 0,
   hurt: 0,
   paddle: 0,
@@ -148,6 +150,18 @@ function renderVeil() {
   veil.classList.toggle('lost', mode === 'lost');
   veil.classList.toggle('pause', mode === 'pause');
   seal.hidden = mode !== 'lost';
+  const resultScore = document.querySelector('#resultScore');
+  if (mode === 'lost') {
+    resultScore.hidden = false;
+    resultScore.querySelector('strong').textContent = String(state.score);
+    resultScore.querySelector('span').textContent = '分數';
+  } else if (mode === 'next') {
+    resultScore.hidden = false;
+    resultScore.querySelector('strong').textContent = '+50';
+    resultScore.querySelector('span').textContent = '過關';
+  } else {
+    resultScore.hidden = true;
+  }
   const card = veil.querySelector('.card');
   if (!playing) {
     card.classList.remove('in');
@@ -195,7 +209,7 @@ function veilCopyFor(next) {
     return {
       kicker: '終局',
       title: '彈珠落地',
-      copy: `分數 ${state.score}，打到第 ${state.level} 層。`,
+      copy: `打到第 ${state.level} 層。`,
       cta: '再來一局',
       hint: '按 R 也可以重開',
       status: '這局結束了',
@@ -245,6 +259,8 @@ function clearFx() {
   fx.floaters.length = 0;
   fx.ghosts.length = 0;
   fx.trail.length = 0;
+  fx.flashes.length = 0;
+  fx.hitStop = 0;
   fx.shake = 0;
   fx.flash = 0;
   fx.hurt = 0;
@@ -279,11 +295,32 @@ function brickJuice(brick, prev, next, announce) {
   const color = GLAZE_COLORS[brick.tone % GLAZE_COLORS.length];
   const cx = brick.x + brick.w / 2;
   const cy = brick.y + brick.h / 2;
-  burst(cx, cy, color, 28, 4.2);
+  burst(cx, cy, color, 36, 5.2);
+  for (let i = 0; i < 7; i += 1) {
+    fx.particles.push({
+      x: cx,
+      y: cy,
+      vx: (Math.random() - 0.5) * 0.32,
+      vy: -0.04 - Math.random() * 0.22,
+      life: 480 + Math.random() * 180,
+      max: 660,
+      color,
+      w: 7 + Math.random() * 8,
+      h: 3 + Math.random() * 4,
+      rot: Math.random() * 4,
+      vr: (Math.random() - 0.5) * 0.012,
+      kind: 'shard',
+    });
+  }
   ripple(cx, cy, color);
-  fx.ghosts.push({ x: brick.x, y: brick.y, w: brick.w, h: brick.h, tone: brick.tone, life: 180, max: 180 });
+  fx.flashes.push({ x: cx, y: cy, life: 160, max: 160, radius: 36, color });
+  fx.ghosts.push({ x: brick.x, y: brick.y, w: brick.w, h: brick.h, tone: brick.tone, life: 220, max: 220 });
   floater(cx, brick.y - 4, '+10', '#fff8ea');
-  if (!reduce) fx.shake = Math.max(fx.shake, 5);
+  if (!reduce) {
+    fx.shake = Math.max(fx.shake, 11);
+    fx.hitStop = 70;
+  }
+  fx.flash = 0.9;
   fx.impact = 1;
   combo += 1;
   comboLeft = 850;
@@ -318,7 +355,7 @@ function react(prev, next) {
     fx.hurt = 1;
     if (!reduce) fx.shake = Math.max(fx.shake, 12);
     burst(prev.x, Math.min(prev.y, HEIGHT - 12), '#ffb1a4', 22, 4);
-    play('life');
+    play(next.lost ? 'over' : 'life');
     combo = 0;
     capTold = false;
     fx.trail.length = 0;
@@ -346,15 +383,21 @@ function react(prev, next) {
   const hitPaddle = prev.vy > 0 && next.ball.vy < 0 && next.ball.y > HEIGHT * 0.5;
   if (hitPaddle) {
     fx.paddle = 1;
-    fx.impact = 0.65;
+    fx.impact = 0.8;
+    fx.flash = Math.max(fx.flash, 0.35);
+    if (!reduce) fx.shake = Math.max(fx.shake, 4);
     ripple(next.ball.x, next.ball.y, '#f0c36a');
+    fx.flashes.push({ x: next.ball.x, y: next.paddle.y, life: 140, max: 140, radius: 28, color: '#ffe7b0' });
+    burst(next.ball.x, next.paddle.y, '#f0c36a', 14, 2.4);
     play('paddle');
     return;
   }
   const hitSide = Math.sign(prev.vx) !== 0 && Math.sign(prev.vx) !== Math.sign(next.ball.vx);
   const hitTop = prev.vy < 0 && next.ball.vy > 0 && next.ball.y < 40;
   if (hitSide || hitTop) {
-    burst(next.ball.x, next.ball.y, '#f4ecdf', 6, 1.5);
+    burst(next.ball.x, next.ball.y, '#f4ecdf', 10, 2.2);
+    fx.flashes.push({ x: next.ball.x, y: next.ball.y, life: 90, max: 90, radius: 16, color: '#fff4df' });
+    if (!reduce) fx.shake = Math.max(fx.shake, 2.5);
     play('wall');
   }
 }
@@ -388,13 +431,15 @@ function decay(dt, now) {
   fx.floaters = fx.floaters.filter((item) => item.life > 0);
   for (const ghost of fx.ghosts) ghost.life -= dt;
   fx.ghosts = fx.ghosts.filter((ghost) => ghost.life > 0);
+  for (const flash of fx.flashes) flash.life -= dt;
+  fx.flashes = fx.flashes.filter((flash) => flash.life > 0);
   if (comboLeft > 0) {
     comboLeft -= dt;
     if (comboLeft <= 0) combo = 0;
   }
   fx.shake *= reduce ? 0 : 0.02 ** (dt / 170);
   if (fx.shake < 0.15) fx.shake = 0;
-  fx.flash = Math.max(0, fx.flash - dt / 200);
+  fx.flash = Math.max(0, fx.flash - dt / 90);
   fx.hurt = Math.max(0, fx.hurt - dt / 260);
   fx.paddle = Math.max(0, fx.paddle - dt / 160);
   fx.impact = Math.max(0, fx.impact - dt / 140);
@@ -407,9 +452,9 @@ function rememberTrail() {
     return;
   }
   const last = fx.trail[fx.trail.length - 1];
-  if (!last || (last.x - state.ball.x) ** 2 + (last.y - state.ball.y) ** 2 > 18) {
+  if (!last || (last.x - state.ball.x) ** 2 + (last.y - state.ball.y) ** 2 > 7) {
     fx.trail.push({ x: state.ball.x, y: state.ball.y });
-    if (fx.trail.length > 14) fx.trail.shift();
+    if (fx.trail.length > 22) fx.trail.shift();
   }
 }
 
@@ -460,13 +505,17 @@ function frame(now) {
   fx.time = now;
   fit();
   if (mode !== 'pause') {
-    const prev = snap(state);
-    const next = step(state);
-    state = next;
-    const changed = next.score !== prev.score || next.lives !== prev.lives || next.level !== prev.level || next.ball.vx !== prev.vx || next.ball.vy !== prev.vy;
-    if (changed) react(prev, state);
+    if (fx.hitStop > 0) {
+      fx.hitStop -= dt;
+    } else {
+      const prev = snap(state);
+      const next = step(state);
+      state = next;
+      const changed = next.score !== prev.score || next.lives !== prev.lives || next.level !== prev.level || next.ball.vx !== prev.vx || next.ball.vy !== prev.vy;
+      if (changed) react(prev, state);
+      rememberTrail();
+    }
     decay(dt, now);
-    rememberTrail();
   }
   steer(dt);
   drawFrame(ctx, { state, fx });

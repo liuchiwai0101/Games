@@ -27,6 +27,70 @@ html, body {
 body {
   min-height: 100dvh;
   overflow-x: hidden;
+  background:
+    radial-gradient(420px 280px at 12% 18%, rgba(232, 93, 76, 0.16), transparent 70%),
+    radial-gradient(380px 260px at 88% 22%, rgba(240, 180, 90, 0.14), transparent 70%),
+    linear-gradient(180deg, #1a100e, #07060b 42%, #120c10);
+}
+
+.cabinet {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(480px, 100%) minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.wing {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 36px 18px 28px;
+  overflow: hidden;
+}
+
+.wing-left { border-right: 1px solid rgba(240, 195, 106, 0.28); }
+.wing-right { border-left: 1px solid rgba(240, 195, 106, 0.28); }
+
+.sign {
+  margin: 0;
+  font-family: "ZCOOL XiaoWei", serif;
+  font-size: 42px;
+  letter-spacing: 0.28em;
+  writing-mode: vertical-rl;
+  color: #f0c36a;
+  text-shadow: 0 0 18px rgba(240, 195, 106, 0.45);
+}
+
+.wing-copy {
+  margin: 0;
+  text-align: center;
+  letter-spacing: 0.4em;
+  color: #d9c7a4;
+  line-height: 1.7;
+}
+
+.lantern {
+  width: 54px;
+  height: 70px;
+  border-radius: 28px 28px 18px 18px;
+  background:
+    radial-gradient(circle at 50% 30%, #fff1c9, #f0a04b 42%, #c4542a 78%);
+  box-shadow: 0 0 28px rgba(240, 160, 70, 0.85), inset 0 0 0 3px rgba(120, 48, 16, 0.45);
+  animation: sway 3.6s ease-in-out infinite;
+}
+
+.lantern.dim { animation-delay: -1.2s; opacity: 0.8; }
+.lantern.warm { animation-delay: -2s; background: radial-gradient(circle at 50% 30%, #ffe1d2, #e85d4c 48%, #8d241c 80%); }
+
+@keyframes sway {
+  50% { transform: translateY(6px) rotate(2deg); filter: brightness(1.12); }
+}
+
+.cabinet .app {
+  width: min(460px, 100%);
+  justify-self: center;
 }
 
 button, a { font: inherit; color: inherit; }
@@ -298,22 +362,68 @@ h1 {
   to { transform: none; opacity: 1; }
 }
 
-.seal {
-  width: 62px;
-  height: 62px;
-  margin: 0 auto 8px;
+.chop {
+  width: 78px;
+  height: 78px;
+  margin: 0 auto 4px;
   display: grid;
   place-items: center;
-  border: 3px solid #e85d4c;
-  color: #ff9b8c;
+  border-radius: 50%;
+  color: #d7261e;
+  background:
+    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.2), transparent 42%),
+    rgba(215, 38, 30, 0.08);
+  box-shadow:
+    inset 0 0 0 2px #d7261e,
+    inset 0 0 0 6px rgba(215, 38, 30, 0.18),
+    inset 0 0 0 8px #d7261e;
   font-family: "ZCOOL XiaoWei", serif;
-  font-size: 32px;
-  letter-spacing: 0.08em;
-  transform: rotate(-8deg);
-  box-shadow: inset 0 0 0 1px rgba(232, 93, 76, 0.45);
+  font-size: 40px;
+  line-height: 1;
+  transform: rotate(-14deg);
 }
 
-.seal[hidden] { display: none !important; }
+.chop span { transform: rotate(14deg); }
+
+.chop[hidden] { display: none !important; }
+
+.veil.lost .chop { animation: stamp 0.42s cubic-bezier(0.2, 1.4, 0.3, 1) both; }
+
+@keyframes stamp {
+  from { transform: rotate(-22deg) scale(1.35); opacity: 0; }
+  to { transform: rotate(-14deg) scale(1); opacity: 1; }
+}
+
+.result-score {
+  margin: 2px 0 8px;
+}
+
+.result-score span {
+  display: block;
+  color: var(--gold);
+  letter-spacing: 0.32em;
+  font-size: 12px;
+}
+
+.result-score strong {
+  display: block;
+  margin-top: 2px;
+  font-family: Outfit, "Noto Sans TC", sans-serif;
+  font-size: 64px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 0.95;
+  color: #fff8ea;
+}
+
+.kicker::after {
+  content: "";
+  display: block;
+  width: 84px;
+  height: 2px;
+  margin: 8px auto 0;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
 
 .kicker {
   margin: 0;
@@ -335,7 +445,9 @@ h1 {
 
 .card .kicker { color: var(--gold); letter-spacing: 0.34em; }
 
-.card .seal { margin: 0 auto 8px; color: #ff9b8c; }
+.card .result-score { margin: 2px 0 8px; }
+
+.veil.lost .card h2 { font-size: 36px; letter-spacing: 0.2em; }
 
 .cta {
   width: 100%;
@@ -429,6 +541,11 @@ h1 {
   #view { cursor: auto; }
 }
 
+@media (max-width: 980px) {
+  .cabinet { display: block; }
+  .wing { display: none; }
+}
+
 @media (max-width: 380px) {
   .app { gap: 8px; }
   h1 { font-size: 30px; letter-spacing: 0.1em; }
@@ -453,5 +570,5 @@ h1 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cta, .pop strong, .pips i, .meter i, .ghost, .textbtn, .card.in { animation: none; transition: none; }
+  .cta, .pop strong, .pips i, .meter i, .ghost, .textbtn, .card.in, .lantern, .veil.lost .chop { animation: none; transition: none; }
 }
