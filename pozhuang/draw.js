@@ -347,7 +347,7 @@ function paintBall(ctx, state, fx, ratio) {
       ctx.moveTo(from.x, from.y);
       ctx.lineTo(to.x, to.y);
       ctx.lineCap = 'round';
-      ctx.lineWidth = 1.2 + t * (7 + ratio * 8);
+      ctx.lineWidth = 2.4 + t * (14 + ratio * 10);
       ctx.strokeStyle = ratio > 0.72
         ? `rgba(255, ${140 + t * 40}, 90, ${0.05 + t * 0.55})`
         : `rgba(255, 214, 150, ${0.04 + t * 0.5})`;
@@ -447,7 +447,7 @@ function paintWash(ctx, fx) {
     ctx.fillRect(-20, -20, WIDTH + 40, HEIGHT + 40);
   }
   if (fx.flash > 0) {
-    ctx.fillStyle = `rgba(255, 248, 236, ${0.5 * fx.flash})`;
+    ctx.fillStyle = `rgba(255, 248, 236, ${0.72 * fx.flash})`;
     ctx.fillRect(-20, -20, WIDTH + 40, HEIGHT + 40);
   }
   const vignette = ctx.createRadialGradient(WIDTH / 2, HEIGHT / 2, 180, WIDTH / 2, HEIGHT / 2, 460);
