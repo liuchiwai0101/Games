@@ -87,23 +87,23 @@ function burst(x, y, color, count, power) {
   const n = reduce ? Math.min(4, count) : count;
   for (let i = 0; i < n; i += 1) {
     const angle = Math.random() * Math.PI * 2;
-    const force = power * (0.4 + Math.random() * 0.8) * 0.06;
+    const force = power * (0.45 + Math.random() * 0.9) * 0.085;
     fx.particles.push({
       x,
       y,
       vx: Math.cos(angle) * force,
-      vy: Math.sin(angle) * force - 0.03,
-      life: 380 + Math.random() * 260,
-      max: 640,
+      vy: Math.sin(angle) * force - 0.05,
+      life: 520 + Math.random() * 280,
+      max: 800,
       color,
-      w: 3 + Math.random() * 4,
-      h: 3 + Math.random() * 5,
+      w: 6 + Math.random() * 8,
+      h: 4 + Math.random() * 8,
       rot: Math.random() * 6,
       vr: (Math.random() - 0.5) * 0.012,
       kind: Math.random() > 0.4 ? 'shard' : 'spark',
     });
   }
-  if (fx.particles.length > 180) fx.particles.splice(0, fx.particles.length - 180);
+  if (fx.particles.length > 420) fx.particles.splice(0, fx.particles.length - 420);
 }
 
 function ripple(x, y, color) {
@@ -295,32 +295,32 @@ function brickJuice(brick, prev, next, announce) {
   const color = GLAZE_COLORS[brick.tone % GLAZE_COLORS.length];
   const cx = brick.x + brick.w / 2;
   const cy = brick.y + brick.h / 2;
-  burst(cx, cy, color, 36, 5.2);
-  for (let i = 0; i < 7; i += 1) {
+  burst(cx, cy, color, 64, 6.4);
+  for (let i = 0; i < 14; i += 1) {
     fx.particles.push({
       x: cx,
       y: cy,
-      vx: (Math.random() - 0.5) * 0.32,
-      vy: -0.04 - Math.random() * 0.22,
-      life: 480 + Math.random() * 180,
-      max: 660,
+      vx: (Math.random() - 0.5) * 0.46,
+      vy: -0.08 - Math.random() * 0.32,
+      life: 620 + Math.random() * 200,
+      max: 820,
       color,
-      w: 7 + Math.random() * 8,
-      h: 3 + Math.random() * 4,
+      w: 12 + Math.random() * 14,
+      h: 5 + Math.random() * 7,
       rot: Math.random() * 4,
       vr: (Math.random() - 0.5) * 0.012,
       kind: 'shard',
     });
   }
   ripple(cx, cy, color);
-  fx.flashes.push({ x: cx, y: cy, life: 160, max: 160, radius: 36, color });
+  fx.flashes.push({ x: cx, y: cy, life: 240, max: 240, radius: 78, color });
   fx.ghosts.push({ x: brick.x, y: brick.y, w: brick.w, h: brick.h, tone: brick.tone, life: 220, max: 220 });
   floater(cx, brick.y - 4, '+10', '#fff8ea');
   if (!reduce) {
-    fx.shake = Math.max(fx.shake, 11);
-    fx.hitStop = 70;
+    fx.shake = Math.max(fx.shake, 18);
+    fx.hitStop = 110;
   }
-  fx.flash = 0.9;
+  fx.flash = 1;
   fx.impact = 1;
   combo += 1;
   comboLeft = 850;
@@ -383,12 +383,15 @@ function react(prev, next) {
   const hitPaddle = prev.vy > 0 && next.ball.vy < 0 && next.ball.y > HEIGHT * 0.5;
   if (hitPaddle) {
     fx.paddle = 1;
-    fx.impact = 0.8;
-    fx.flash = Math.max(fx.flash, 0.35);
-    if (!reduce) fx.shake = Math.max(fx.shake, 4);
+    fx.impact = 1;
+    fx.flash = Math.max(fx.flash, 0.55);
+    if (!reduce) {
+      fx.shake = Math.max(fx.shake, 9);
+      fx.hitStop = Math.max(fx.hitStop, 45);
+    }
     ripple(next.ball.x, next.ball.y, '#f0c36a');
-    fx.flashes.push({ x: next.ball.x, y: next.paddle.y, life: 140, max: 140, radius: 28, color: '#ffe7b0' });
-    burst(next.ball.x, next.paddle.y, '#f0c36a', 14, 2.4);
+    fx.flashes.push({ x: next.ball.x, y: next.paddle.y, life: 180, max: 180, radius: 48, color: '#ffe7b0' });
+    burst(next.ball.x, next.paddle.y, '#f0c36a', 28, 3.6);
     play('paddle');
     return;
   }
@@ -458,6 +461,26 @@ function rememberTrail() {
   }
 }
 
+function paintBest() {
+  const line = document.querySelector('#bestLine');
+  if (!line) return;
+  let best = 0;
+  try {
+    best = Number(localStorage.getItem('pozhuang-best') || 0) || 0;
+  } catch {
+    best = 0;
+  }
+  if (state.score > best) {
+    best = state.score;
+    try {
+      localStorage.setItem('pozhuang-best', String(best));
+    } catch {
+      /* ignore */
+    }
+  }
+  line.textContent = `最佳 ${best}`;
+}
+
 function syncHud() {
   scoreEl.textContent = String(state.score);
   const speed = speedOf(state.ball);
@@ -474,6 +497,7 @@ function syncHud() {
     livesEl.dataset.count = String(state.lives);
     renderLives(state.lives);
   }
+  paintBest();
   if (levelEl.textContent !== String(state.level)) {
     levelEl.textContent = String(state.level);
     baseMark.style.left = `${(baseSpeed(state.level) / CAP) * 100}%`;
