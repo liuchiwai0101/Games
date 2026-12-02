@@ -4,27 +4,77 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>破磚</title>
-    <meta name="description" content="破磚。移動底板接住彈珠，把磚打完。" />
+    <meta name="description" content="破磚。接住彈珠，把磚打完。每破一塊，球速加快一成。" />
+    <meta name="theme-color" content="#070910" />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Outfit:wght@500;700;800&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="../play.css" />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <header class="top">
-      <a class="ghost" href="../">遊戲</a>
-      <div class="brand">
-        <p class="eyebrow">街機</p>
-        <h1>破磚</h1>
+    <div class="app">
+      <header class="top">
+        <a class="ghost" href="../">遊戲</a>
+        <div class="brand">
+          <p class="eyebrow">街機</p>
+          <h1>破磚</h1>
+        </div>
+        <div class="actions">
+          <button type="button" id="pause" class="textbtn">暫停</button>
+          <button type="button" id="mute" class="textbtn" aria-pressed="false" aria-label="關閉聲音">聲音</button>
+          <button type="button" id="reset" class="textbtn">重開</button>
+        </div>
+      </header>
+
+      <section class="hud" aria-label="戰況">
+        <div class="chip" id="scoreStat">
+          <span>分數</span>
+          <strong id="score">0</strong>
+        </div>
+        <div class="chip">
+          <div id="lives" class="pips" aria-label="3 條命"></div>
+        </div>
+        <div class="chip">
+          <span>第</span>
+          <strong id="level">1</strong>
+          <span>層</span>
+        </div>
+        <div class="chip speed" id="speedStat" aria-label="球速 5.0，上限 16">
+          <span>球速</span>
+          <p class="speedline"><strong id="speed">5.0</strong><em>/16</em></p>
+          <span class="meter" aria-hidden="true"><i id="speedbar"></i><b id="basemark"></b></span>
+        </div>
+      </section>
+
+      <main class="stage">
+        <div class="bezel">
+          <div class="frame">
+            <canvas id="view" width="480" height="640" tabindex="0" aria-label="破磚場地"></canvas>
+            <p id="banner" class="banner" hidden>加速 ×1.1</p>
+            <div id="veil" class="veil">
+              <div class="card">
+                <p id="seal" class="seal" hidden>終</p>
+                <p id="kicker" class="kicker">開球</p>
+                <h2 id="veilTitle">破磚</h2>
+                <p id="veilCopy">接住彈珠，把磚打完。每破一塊，球速加一成，接球也不會放慢，上限 16。</p>
+                <button type="button" id="serve" class="cta">發球</button>
+                <p id="veilHint" class="hint">拖動底板，或按 ← →</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <div class="touchbar">
+        <button type="button" id="nudgeLeft" aria-label="向左">◀</button>
+        <p id="status">按發球開始</p>
+        <button type="button" id="nudgeRight" aria-label="向右">▶</button>
       </div>
-      <button type="button" id="reset" class="textbtn">重開</button>
-    </header>
-    <main class="stage">
-      <p id="status" class="status">按一下或按空白鍵發球。左右移動底板。</p>
-      <canvas id="view" width="480" height="640"></canvas>
-    </main>
+      <p id="keys" class="keys">← → 移動　空白鍵發球　P 暫停　M 靜音　R 重開</p>
+      <p id="live" class="sr" aria-live="polite">開球。每破一塊磚，球速加快一成，上限 16。</p>
+    </div>
     <script type="module" src="./main.js"></script>
   </body>
 </html>
