@@ -4,31 +4,184 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>五子棋</title>
-    <meta name="description" content="十五路五子棋。同機對下，或跟電腦下。連成五子就贏。" />
+    <meta name="description" content="十五路五子棋。跟電腦下，或同機輪流。橫、豎、斜連成五子就贏。" />
+    <meta name="theme-color" content="#10141a" />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Outfit:wght@500;700;800&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="../play.css" />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <header class="top">
-      <a class="ghost" href="../">遊戲</a>
-      <div class="brand">
-        <p class="eyebrow">棋</p>
-        <h1>五子棋</h1>
+    <div class="table">
+      <aside class="margin margin-left" aria-hidden="true">
+        <svg class="scroll" viewBox="0 0 360 980" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fbf6ec" />
+              <stop offset="1" stop-color="#e6d8c0" />
+            </linearGradient>
+            <linearGradient id="rod" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#f4e6c4" />
+              <stop offset="0.45" stop-color="#b68a45" />
+              <stop offset="1" stop-color="#6e5424" />
+            </linearGradient>
+            <radialGradient id="slate" cx="34%" cy="30%" r="68%">
+              <stop offset="0" stop-color="#6e747b" />
+              <stop offset="0.5" stop-color="#1c2024" />
+              <stop offset="1" stop-color="#050607" />
+            </radialGradient>
+            <radialGradient id="porcelain" cx="34%" cy="30%" r="70%">
+              <stop offset="0" stop-color="#ffffff" />
+              <stop offset="0.55" stop-color="#f4efe6" />
+              <stop offset="1" stop-color="#c9c2b4" />
+            </radialGradient>
+            <filter id="fiber" x="-2%" y="-2%" width="104%" height="104%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="2" />
+              <feColorMatrix type="saturate" values="0" />
+              <feComponentTransfer>
+                <feFuncA type="table" tableValues="0 0.16" />
+              </feComponentTransfer>
+            </filter>
+            <filter id="drop" x="-40%" y="-40%" width="180%" height="180%">
+              <feDropShadow dx="0" dy="7" stdDeviation="5" flood-color="#000" flood-opacity="0.35" />
+            </filter>
+          </defs>
+          <rect width="360" height="980" fill="#10151c" />
+          <circle cx="180" cy="460" r="250" fill="#1a2832" opacity="0.55" />
+          <g stroke="#d7b56a" stroke-opacity="0.28" fill="none" stroke-width="1.4">
+            <path d="M28 36 H88 M28 36 V96 M332 36 H272 M332 36 V96 M28 944 H88 M28 944 V884 M332 944 H272 M332 944 V884" />
+          </g>
+          <text x="180" y="118" text-anchor="middle" fill="#d7b56a" font-family="Noto Sans TC, sans-serif" font-size="15" letter-spacing="0.42em">十五路</text>
+          <g filter="url(#drop)">
+            <rect x="78" y="168" width="204" height="22" rx="11" fill="url(#rod)" />
+            <rect x="96" y="188" width="168" height="520" fill="url(#paper)" />
+            <rect x="96" y="188" width="168" height="520" filter="url(#fiber)" />
+            <rect x="78" y="698" width="204" height="22" rx="11" fill="url(#rod)" />
+          </g>
+          <text x="180" y="268" text-anchor="middle" fill="#1c1612" font-family="ZCOOL XiaoWei, serif" font-size="58">
+            <tspan x="180" dy="0">五</tspan>
+            <tspan x="180" dy="70">子</tspan>
+            <tspan x="180" dy="70">棋</tspan>
+          </text>
+          <path d="M118 560 H242" stroke="#c4372f" stroke-width="3" stroke-linecap="round" />
+          <g filter="url(#drop)">
+            <circle cx="118" cy="560" r="15" fill="url(#slate)" />
+            <circle cx="149" cy="560" r="15" fill="url(#slate)" />
+            <circle cx="180" cy="560" r="15" fill="url(#slate)" />
+            <circle cx="211" cy="560" r="15" fill="url(#slate)" />
+            <circle cx="242" cy="560" r="15" fill="url(#slate)" />
+          </g>
+          <text x="180" y="628" text-anchor="middle" fill="#8d342c" font-family="ZCOOL XiaoWei, serif" font-size="26">連五即勝</text>
+          <text x="180" y="786" text-anchor="middle" fill="#d7c4a2" font-family="Noto Sans TC, sans-serif" font-size="16" letter-spacing="0.34em">橫 · 豎 · 斜</text>
+          <text x="180" y="868" text-anchor="middle" fill="#8fbfa8" font-family="Noto Sans TC, sans-serif" font-size="15" letter-spacing="0.28em">黑先</text>
+        </svg>
+      </aside>
+
+      <div class="app">
+        <header class="top">
+          <a class="ghost" href="../">遊戲</a>
+          <div class="brand">
+            <p class="eyebrow">十五路</p>
+            <h1>五子棋</h1>
+          </div>
+          <div class="actions">
+            <button type="button" id="undo" class="textbtn">悔棋</button>
+            <button type="button" id="mute" class="textbtn" aria-pressed="false" aria-label="關閉聲音">聲音</button>
+            <button type="button" id="reset" class="textbtn">重開</button>
+          </div>
+        </header>
+
+        <section class="hud" aria-label="對局">
+          <div class="modes" role="group" aria-label="對手">
+            <button type="button" data-mode="ai" class="on" aria-pressed="true">對電腦</button>
+            <button type="button" data-mode="hot" aria-pressed="false">同機</button>
+          </div>
+          <div class="chip" id="moveStat">
+            <span>手數</span>
+            <strong id="moves">0</strong>
+          </div>
+          <div class="chip turn" id="turnChip">
+            <i id="turnPip" class="pip black"></i>
+            <strong id="turnLabel">黑</strong>
+          </div>
+          <div class="chip scorechip" id="scoreChip" aria-label="黑勝 0，白勝 0">
+            <span>黑</span>
+            <strong id="blackWins">0</strong>
+            <span>白</span>
+            <strong id="whiteWins">0</strong>
+          </div>
+        </section>
+
+        <main class="stage">
+          <div class="bezel">
+            <div class="frame">
+              <canvas id="view" width="760" height="760" tabindex="0" aria-label="十五路棋盤，輪到黑子"></canvas>
+              <p id="banner" class="banner" hidden>新局</p>
+              <p id="thinking" class="thinking" hidden>思考<i></i><i></i><i></i></p>
+              <div id="veil" class="veil">
+                <div class="card">
+                  <div class="ornament" aria-hidden="true"><i class="pip black"></i><b></b><i class="pip white"></i></div>
+                  <div id="seal" class="chop" hidden>
+                    <svg viewBox="0 0 120 120" aria-hidden="true">
+                      <defs>
+                        <filter id="wzInk" x="-20%" y="-20%" width="140%" height="140%">
+                          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="noise" />
+                          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.7" />
+                        </filter>
+                      </defs>
+                      <g filter="url(#wzInk)">
+                        <circle cx="60" cy="60" r="54" fill="none" stroke="#b4231c" stroke-width="3.4" />
+                        <circle cx="60" cy="60" r="44" fill="none" stroke="#b4231c" stroke-width="1.5" />
+                        <text id="sealText" x="60" y="76" text-anchor="middle" fill="#b4231c" font-family="ZCOOL XiaoWei, serif" font-size="48">勝</text>
+                      </g>
+                    </svg>
+                  </div>
+                  <p id="kicker" class="kicker">開局</p>
+                  <h2 id="veilTitle">五子棋</h2>
+                  <p id="resultScore" class="result-score" hidden><span>手數</span><strong>0</strong></p>
+                  <p id="veilCopy">你執黑，電腦執白。橫、豎、斜連成五子即勝。</p>
+                  <p id="bestLine" class="best">對電腦連勝 0</p>
+                  <button type="button" id="begin" class="cta">落子</button>
+                  <p id="veilHint" class="hint">點空位落子</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <p id="status" class="status">黑先。你執黑，電腦執白。</p>
+        <p class="keys">方向鍵選點 · Enter 落子 · U 悔棋 · M 靜音 · R 重開 · 1 對電腦 · 2 同機</p>
+        <p id="live" class="sr" aria-live="polite">黑先。你執黑，電腦執白。</p>
       </div>
-      <button type="button" id="reset" class="textbtn">重開</button>
-    </header>
-    <main class="stage">
-      <div class="modes" role="group" aria-label="對手">
-        <button type="button" data-mode="ai" class="textbtn on">電腦</button>
-        <button type="button" data-mode="hot" class="textbtn">同機</button>
-      </div>
-      <p id="status" class="status">輪到黑子。</p>
-      <div id="board" class="board" role="grid"></div>
-    </main>
+
+      <aside class="margin margin-right" aria-hidden="true">
+        <svg class="scroll" viewBox="0 0 360 980" preserveAspectRatio="xMidYMid slice">
+          <rect width="360" height="980" fill="#10151c" />
+          <circle cx="200" cy="420" r="220" fill="#18242c" opacity="0.7" />
+          <g stroke="#d7b56a" stroke-opacity="0.28" fill="none" stroke-width="1.4">
+            <path d="M28 36 H88 M28 36 V96 M332 36 H272 M332 36 V96 M28 944 H88 M28 944 V884 M332 944 H272 M332 944 V884" />
+          </g>
+          <text x="180" y="150" text-anchor="middle" fill="#d7b56a" font-family="ZCOOL XiaoWei, serif" font-size="28" letter-spacing="0.28em">棋枰</text>
+          <ellipse cx="150" cy="360" rx="78" ry="18" fill="#050607" opacity="0.45" />
+          <ellipse cx="230" cy="520" rx="78" ry="18" fill="#050607" opacity="0.35" />
+          <g filter="url(#drop)">
+            <circle cx="150" cy="330" r="72" fill="url(#slate)" />
+            <ellipse cx="128" cy="304" rx="22" ry="12" fill="#ffffff" opacity="0.28" transform="rotate(-28 128 304)" />
+            <circle cx="230" cy="490" r="72" fill="url(#porcelain)" />
+            <ellipse cx="206" cy="462" rx="22" ry="12" fill="#ffffff" opacity="0.85" transform="rotate(-28 206 462)" />
+          </g>
+          <g>
+            <rect x="78" y="620" width="204" height="150" rx="8" fill="#12181f" stroke="#d7b56a" stroke-width="1.4" />
+            <text x="180" y="672" text-anchor="middle" fill="#f3efe6" font-family="Noto Sans TC, sans-serif" font-size="22">黑先白後</text>
+            <text x="180" y="710" text-anchor="middle" fill="#d7b56a" font-family="Noto Sans TC, sans-serif" font-size="18">橫豎斜皆算</text>
+            <text x="180" y="746" text-anchor="middle" fill="#8fbfa8" font-family="Noto Sans TC, sans-serif" font-size="18">五子即勝</text>
+          </g>
+          <text x="180" y="860" text-anchor="middle" fill="#d7c4a2" font-family="Noto Sans TC, sans-serif" font-size="15" letter-spacing="0.42em">可對電腦</text>
+        </svg>
+      </aside>
+    </div>
     <script type="module" src="./main.js"></script>
   </body>
 </html>
