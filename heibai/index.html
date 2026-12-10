@@ -4,31 +4,176 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>黑白棋</title>
-    <meta name="description" content="黑白棋。夾住對方的棋子就翻面。同機，或跟電腦下。" />
+    <meta name="description" content="黑白棋。夾住對方的棋子就翻面。和電腦下，或同機對坐。" />
+    <meta name="theme-color" content="#101614" />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Outfit:wght@500;700;800&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="../play.css" />
     <link rel="stylesheet" href="./style.css" />
   </head>
-  <body>
-    <header class="top">
-      <a class="ghost" href="../">遊戲</a>
-      <div class="brand">
-        <p class="eyebrow">棋</p>
-        <h1>黑白棋</h1>
+  <body data-phase="intro">
+    <div class="salon">
+      <aside class="wing wing-left" aria-hidden="true">
+        <svg class="panel-art" viewBox="0 0 360 980" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <radialGradient id="stoneL" cx="50%" cy="40%" r="62%">
+              <stop offset="0" stop-color="#24302b" />
+              <stop offset="1" stop-color="#0d1210" />
+            </radialGradient>
+            <radialGradient id="obsidianL" cx="34%" cy="30%" r="70%">
+              <stop offset="0" stop-color="#8e969e" />
+              <stop offset="0.28" stop-color="#3a4048" />
+              <stop offset="0.7" stop-color="#14171b" />
+              <stop offset="1" stop-color="#050607" />
+            </radialGradient>
+            <linearGradient id="brassL" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f4e7c4" />
+              <stop offset="0.45" stop-color="#a88444" />
+              <stop offset="1" stop-color="#f4e7c4" />
+            </linearGradient>
+          </defs>
+          <rect width="360" height="980" fill="url(#stoneL)" />
+          <g fill="none" stroke="#e7d7b0" stroke-opacity="0.09" stroke-width="1.4">
+            <path d="M-20 140 C 90 190, 150 80, 380 130" />
+            <path d="M-20 700 C 110 640, 220 780, 390 720" />
+            <path d="M48 -20 C 80 220, 24 460, 96 1000" />
+          </g>
+          <rect x="22" y="22" width="316" height="936" fill="none" stroke="#e0c17a" stroke-opacity="0.28" />
+          <text x="180" y="118" text-anchor="middle" fill="#e0c17a" font-family="Noto Sans TC, WenQuanYi Micro Hei, sans-serif" font-size="15" letter-spacing="8">石室</text>
+          <ellipse cx="180" cy="548" rx="78" ry="16" fill="#070a09" />
+          <ellipse cx="180" cy="430" rx="112" ry="22" fill="#050607" opacity="0.45" />
+          <circle cx="180" cy="412" r="104" fill="url(#obsidianL)" />
+          <circle cx="180" cy="412" r="104" fill="none" stroke="url(#brassL)" stroke-width="3" />
+          <circle cx="180" cy="412" r="78" fill="none" stroke="#e0c17a" stroke-opacity="0.35" />
+          <circle cx="180" cy="412" r="16" fill="none" stroke="#e0c17a" stroke-opacity="0.55" />
+          <ellipse cx="146" cy="372" rx="34" ry="14" fill="#ffffff" opacity="0.16" transform="rotate(-32 146 372)" />
+          <rect x="148" y="532" width="64" height="8" rx="2" fill="#8d6a32" />
+          <rect x="140" y="540" width="80" height="8" rx="2" fill="#d6b36a" />
+          <text x="180" y="760" text-anchor="middle" fill="#e0c17a" font-family="ZCOOL XiaoWei, WenQuanYi Micro Hei, serif" font-size="32">執黑先行</text>
+          <text x="180" y="806" text-anchor="middle" fill="#d5ddd6" font-family="Noto Sans TC, WenQuanYi Micro Hei, sans-serif" font-size="16">夾住對方，成排翻面</text>
+        </svg>
+      </aside>
+
+      <div class="app">
+        <header class="top">
+          <a class="ghost" href="../">遊戲</a>
+          <div class="brand">
+            <p class="eyebrow">對弈</p>
+            <h1>黑白棋</h1>
+          </div>
+          <div class="actions">
+            <button type="button" id="mute" class="textbtn" aria-pressed="false" aria-label="關閉聲音">聲音</button>
+            <button type="button" id="reset" class="textbtn">重開</button>
+          </div>
+        </header>
+
+        <section class="hud" aria-label="盤面">
+          <div class="chip side" id="blackStat">
+            <i class="token" aria-hidden="true"></i>
+            <span>黑</span>
+            <strong id="blackCount">2</strong>
+          </div>
+          <div class="chip turn" id="turnChip">
+            <span id="turnLabel">待開</span>
+          </div>
+          <div class="chip side white" id="whiteStat">
+            <strong id="whiteCount">2</strong>
+            <span>白</span>
+            <i class="token light" aria-hidden="true"></i>
+          </div>
+        </section>
+
+        <div class="toolbar">
+          <div class="modes" role="group" aria-label="對手">
+            <button type="button" data-mode="ai" class="textbtn on" aria-pressed="true">電腦</button>
+            <button type="button" data-mode="hot" class="textbtn" aria-pressed="false">同機</button>
+          </div>
+          <div class="tools" role="group" aria-label="輔助">
+            <button type="button" id="hint" class="textbtn" disabled>提示</button>
+            <button type="button" id="undo" class="textbtn" disabled>悔棋</button>
+          </div>
+        </div>
+
+        <main class="stage">
+          <div class="bezel">
+            <div class="frame">
+              <canvas id="view" width="760" height="760" tabindex="0" aria-label="黑白棋棋盤"></canvas>
+              <p id="banner" class="banner" hidden>翻了 2 子</p>
+            </div>
+          </div>
+        </main>
+
+        <p id="status">開局。黑 2　白 2</p>
+        <p class="keys">方向鍵選格　Enter 落子　H 提示　U 悔棋　M 靜音　R 重開</p>
+        <p id="live" class="sr" aria-live="polite">黑白棋。夾住對方的棋子就翻面。子多者勝。</p>
       </div>
-      <button type="button" id="reset" class="textbtn">重開</button>
-    </header>
-    <main class="stage">
-      <div class="modes" role="group" aria-label="對手">
-        <button type="button" data-mode="ai" class="textbtn on">電腦</button>
-        <button type="button" data-mode="hot" class="textbtn">同機</button>
+
+      <aside class="wing wing-right" aria-hidden="true">
+        <svg class="panel-art" viewBox="0 0 360 980" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <radialGradient id="stoneR" cx="50%" cy="38%" r="64%">
+              <stop offset="0" stop-color="#2a2824" />
+              <stop offset="1" stop-color="#101311" />
+            </radialGradient>
+            <radialGradient id="ivoryR" cx="34%" cy="30%" r="70%">
+              <stop offset="0" stop-color="#ffffff" />
+              <stop offset="0.38" stop-color="#f6f1e6" />
+              <stop offset="0.74" stop-color="#e4d5be" />
+              <stop offset="1" stop-color="#c9b89e" />
+            </radialGradient>
+            <linearGradient id="brassR" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f4e7c4" />
+              <stop offset="0.5" stop-color="#a88444" />
+              <stop offset="1" stop-color="#f4e7c4" />
+            </linearGradient>
+          </defs>
+          <rect width="360" height="980" fill="url(#stoneR)" />
+          <g fill="none" stroke="#e7d7b0" stroke-opacity="0.09" stroke-width="1.4">
+            <path d="M-10 200 C 120 150, 200 250, 380 190" />
+            <path d="M20 820 C 140 760, 240 880, 380 800" />
+            <path d="M300 -20 C 260 240, 320 520, 250 1000" />
+          </g>
+          <rect x="22" y="22" width="316" height="936" fill="none" stroke="#e0c17a" stroke-opacity="0.28" />
+          <text x="180" y="118" text-anchor="middle" fill="#e0c17a" font-family="Noto Sans TC, WenQuanYi Micro Hei, sans-serif" font-size="15" letter-spacing="8">對坐</text>
+          <ellipse cx="180" cy="548" rx="78" ry="16" fill="#070a09" />
+          <ellipse cx="180" cy="438" rx="112" ry="22" fill="#1a140e" opacity="0.28" />
+          <circle cx="180" cy="412" r="104" fill="url(#ivoryR)" />
+          <circle cx="180" cy="412" r="104" fill="none" stroke="url(#brassR)" stroke-width="3" />
+          <circle cx="180" cy="412" r="78" fill="none" stroke="#8d6a32" stroke-opacity="0.45" />
+          <circle cx="180" cy="412" r="16" fill="none" stroke="#8d6a32" stroke-opacity="0.6" />
+          <ellipse cx="148" cy="370" rx="36" ry="15" fill="#ffffff" opacity="0.72" transform="rotate(-28 148 370)" />
+          <rect x="148" y="532" width="64" height="8" rx="2" fill="#8d6a32" />
+          <rect x="140" y="540" width="80" height="8" rx="2" fill="#d6b36a" />
+          <text x="180" y="760" text-anchor="middle" fill="#e0c17a" font-family="ZCOOL XiaoWei, WenQuanYi Micro Hei, serif" font-size="32">白子後手</text>
+          <text x="180" y="806" text-anchor="middle" fill="#d5ddd6" font-family="Noto Sans TC, WenQuanYi Micro Hei, sans-serif" font-size="16">盤面較多的一方勝</text>
+        </svg>
+      </aside>
+    </div>
+
+    <div id="veil" class="veil">
+      <div class="card in">
+        <div class="lamps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div id="seal" class="medal" hidden>
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="54" fill="none" stroke="#e0c17a" stroke-width="3" />
+            <circle cx="60" cy="60" r="44" fill="none" stroke="#e0c17a" stroke-width="1.2" />
+            <text id="sealText" x="60" y="76" text-anchor="middle" fill="#f0e2c0" font-family="ZCOOL XiaoWei, WenQuanYi Micro Hei, serif" font-size="48">黑</text>
+          </svg>
+        </div>
+        <p id="kicker" class="kicker">對弈</p>
+        <h2 id="veilTitle">黑白棋</h2>
+        <div id="result" class="result" hidden>
+          <p><i class="token" aria-hidden="true"></i><strong id="resBlack">2</strong><span>黑</span></p>
+          <p><i class="token light" aria-hidden="true"></i><strong id="resWhite">2</strong><span>白</span></p>
+        </div>
+        <p id="veilCopy">夾住對方的棋子就翻面。不能翻的位子不能下。子多者勝。</p>
+        <p id="bestLine" class="best" hidden></p>
+        <button type="button" id="serve" class="cta">開局</button>
+        <p id="veilHint" class="hint">淺色圓點是可以下的位置</p>
       </div>
-      <p id="status" class="status"></p>
-      <div id="board" class="board"></div>
-    </main>
+    </div>
     <script type="module" src="./main.js"></script>
   </body>
 </html>
