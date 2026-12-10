@@ -5,42 +5,94 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>踩雷</title>
     <meta name="description" content="夜燈礦場裡的踩雷。揭開空格、插上朱砂旗，別踩中地雷。" />
+    <meta name="theme-color" content="#0c0a09" />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/src/mine/style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Outfit:wght@500;700;800&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <div class="glow" aria-hidden="true"></div>
-    <header class="top">
-      <a class="ghost" href="../">遊戲</a>
-      <div class="brand">
-        <p class="eyebrow">第三局</p>
-        <h1>踩雷</h1>
-      </div>
-      <button type="button" id="face" class="face" aria-label="重新開局">🙂</button>
-    </header>
+    <div class="shaft" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+    <div class="app" id="app">
+      <header class="top">
+        <a class="ghost" href="../">遊戲</a>
+        <div class="brand">
+          <p class="eyebrow">夜燈礦場</p>
+          <h1>踩雷</h1>
+        </div>
+        <div class="actions">
+          <button type="button" id="pause" class="textbtn" disabled>暫停</button>
+          <button type="button" id="mute" class="textbtn" aria-pressed="false" aria-label="關閉聲音">聲音</button>
+          <button type="button" id="face" class="face" data-mood="idle" aria-label="重新開局"><span class="flame" aria-hidden="true"></span></button>
+        </div>
+      </header>
 
-    <main class="stage">
-      <div class="hud">
-        <div class="readout" aria-label="剩餘地雷">
+      <section class="hud" aria-label="戰況">
+        <div class="chip" id="mineStat">
           <span>雷</span>
           <strong id="left">10</strong>
         </div>
-        <div class="levels" role="group" aria-label="難度">
-          <button type="button" data-level="easy" class="on">初級</button>
-          <button type="button" data-level="mid">中級</button>
-          <button type="button" data-level="hard">高級</button>
+        <div class="seg" role="group" aria-label="難度">
+          <button type="button" data-level="easy" class="on" aria-pressed="true">初級</button>
+          <button type="button" data-level="mid" aria-pressed="false">中級</button>
+          <button type="button" data-level="hard" aria-pressed="false">高級</button>
         </div>
-        <div class="readout" aria-label="時間">
+        <div class="chip" id="timeStat">
           <span>秒</span>
           <strong id="time">0</strong>
         </div>
-      </div>
+      </section>
+
+      <main class="stage">
+        <div class="bezel" id="bezel" data-state="intro">
+          <div class="lamps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="tray" id="tray">
+            <div id="grid" class="grid" role="grid" aria-label="地雷盤"></div>
+            <canvas id="fx" aria-hidden="true"></canvas>
+            <div id="flash" class="flash" aria-hidden="true"></div>
+            <div id="sweep" class="sweep" aria-hidden="true"></div>
+            <div id="veil" class="veil intro">
+              <div class="card in" id="card">
+                <div class="lamprow" aria-hidden="true"><i></i><i></i><i></i></div>
+                <div id="seal" class="chop" hidden>
+                  <svg viewBox="0 0 120 120" aria-hidden="true">
+                    <defs>
+                      <filter id="sealInk" x="-20%" y="-20%" width="140%" height="140%">
+                        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="noise" />
+                        <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.3" />
+                      </filter>
+                    </defs>
+                    <g filter="url(#sealInk)" fill="none" stroke="currentColor">
+                      <circle cx="60" cy="60" r="52" stroke-width="3.2" />
+                      <circle cx="60" cy="60" r="42" stroke-width="1.3" />
+                      <text id="sealText" x="60" y="74" text-anchor="middle" fill="currentColor" stroke="none" font-family="ZCOOL XiaoWei, serif" font-size="42">安</text>
+                    </g>
+                  </svg>
+                </div>
+                <p id="kicker" class="kicker">勘查</p>
+                <h2 id="veilTitle">踩雷</h2>
+                <p id="resultTime" class="result-time" hidden><span>秒</span><strong id="resultStrong">0</strong></p>
+                <p id="veilCopy">揭開空格，右鍵或長按插旗。點數字可掀開周圍。第一下不會踩雷。</p>
+                <p id="bestLine" class="best">初級還沒有紀錄</p>
+                <button type="button" id="go" class="cta">開始勘查</button>
+                <p id="veilHint" class="hint">右鍵插旗，長按亦可</p>
+              </div>
+            </div>
+          </div>
+          <i class="screw s1" aria-hidden="true"></i>
+          <i class="screw s2" aria-hidden="true"></i>
+          <i class="screw s3" aria-hidden="true"></i>
+          <i class="screw s4" aria-hidden="true"></i>
+        </div>
+      </main>
+
       <p id="status" class="status">點開一格。右鍵或長按插旗。數字上再點可一次掀開周圍。</p>
-      <div id="grid" class="grid" role="grid"></div>
-    </main>
-    <script type="module" src="/src/mine/main.js"></script>
+      <p id="keys" class="keys">方向鍵選格　Enter 揭開　F 插旗　P 暫停　M 靜音　R 重開</p>
+      <p id="live" class="sr" aria-live="polite">夜燈礦場。揭開空格，右鍵或長按插旗。第一下不會踩雷。</p>
+    </div>
+    <script type="module" src="./main.js"></script>
   </body>
 </html>
