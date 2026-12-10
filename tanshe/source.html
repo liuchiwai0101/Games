@@ -2,64 +2,206 @@
 <html lang="zh-Hant">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>貪吃蛇</title>
-    <meta name="description" content="墨竹園裡的貪吃蛇。吃果子、拉長身子、別撞牆。" />
+    <meta name="description" content="墨竹園裡的貪吃蛇。吃下果子就長一節，別撞牆，也別咬到自己。" />
+    <meta name="theme-color" content="#07110e" />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/src/snake/style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Outfit:wght@500;700;800&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <div class="sky" aria-hidden="true"></div>
-    <header class="top">
-      <a class="ghost" href="../">遊戲</a>
-      <div class="brand">
-        <p class="eyebrow">第二局</p>
-        <h1>貪吃蛇</h1>
-      </div>
-      <button type="button" id="pauseBtn" class="ghost" hidden>暫停</button>
-    </header>
-
-    <main class="stage">
-      <div class="board-shell">
-        <canvas id="board" width="540" height="540" aria-label="貪吃蛇棋盤"></canvas>
-        <div id="veil" class="veil">
-          <div class="panel">
-            <p id="seal" class="seal" hidden>終</p>
-            <h2 id="panelTitle">墨竹園</h2>
-            <p id="panelCopy">箭頭或滑動轉向。吃下果子就會長一節，撞牆或咬到自己就結束。</p>
-            <button type="button" id="startBtn" class="solid">開局</button>
-          </div>
-        </div>
-      </div>
-
-      <aside class="meter">
-        <div>
-          <span>得分</span>
-          <strong id="score">0</strong>
-        </div>
-        <div>
-          <span>最佳</span>
-          <strong id="best">0</strong>
-        </div>
-        <div>
-          <span>長度</span>
-          <strong id="length">3</strong>
-        </div>
+    <div class="cabinet">
+      <aside class="wing wing-left" aria-hidden="true">
+        <svg class="scroll" viewBox="0 0 360 980" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="mountL" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#07110e" />
+              <stop offset="0.5" stop-color="#16382e" />
+              <stop offset="1" stop-color="#07110e" />
+            </linearGradient>
+            <linearGradient id="paperL" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#143028" />
+              <stop offset="0.55" stop-color="#0c1c18" />
+              <stop offset="1" stop-color="#081410" />
+            </linearGradient>
+            <filter id="chopL" x="-30%" y="-30%" width="160%" height="160%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="noise" />
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.5" />
+            </filter>
+          </defs>
+          <rect width="360" height="980" fill="url(#mountL)" />
+          <rect x="34" y="40" width="292" height="900" fill="url(#paperL)" />
+          <rect x="46" y="52" width="268" height="876" fill="none" stroke="#d7c49a" stroke-opacity="0.35" />
+          <g class="bamboo">
+            <g fill="none" stroke="#1c4a38" stroke-width="16" stroke-linecap="round">
+              <path d="M108 900 C102 720 124 560 96 390 C78 250 112 140 100 40" />
+              <path d="M168 920 C176 740 150 600 176 430 C196 300 160 160 178 30" />
+            </g>
+            <g stroke="#0d2c22" stroke-width="3">
+              <path d="M92 760 h28 M100 620 h24 M90 470 h30 M98 330 h22 M160 800 h26 M174 640 h22 M158 490 h28 M170 340 h20" />
+            </g>
+            <g fill="#1f6b4a">
+              <ellipse cx="78" cy="700" rx="46" ry="9" transform="rotate(-38 78 700)" />
+              <ellipse cx="150" cy="640" rx="42" ry="8" transform="rotate(32 150 640)" />
+              <ellipse cx="70" cy="500" rx="40" ry="8" transform="rotate(-50 70 500)" />
+              <ellipse cx="196" cy="460" rx="44" ry="8" transform="rotate(28 196 460)" />
+              <ellipse cx="86" cy="340" rx="36" ry="7" transform="rotate(-24 86 340)" />
+              <ellipse cx="210" cy="300" rx="38" ry="7" transform="rotate(40 210 300)" />
+            </g>
+            <g fill="#0e3d2c">
+              <ellipse cx="84" cy="708" rx="28" ry="4" transform="rotate(-38 84 708)" />
+              <ellipse cx="146" cy="648" rx="26" ry="4" transform="rotate(32 146 648)" />
+              <ellipse cx="188" cy="468" rx="26" ry="4" transform="rotate(28 188 468)" />
+            </g>
+          </g>
+          <ellipse cx="180" cy="760" rx="110" ry="26" fill="#d7fff0" opacity="0.06" />
+          <text x="286" y="180" fill="#e7fff4" font-family="ZCOOL XiaoWei, serif" font-size="40" letter-spacing="8" writing-mode="vertical-rl">墨竹園</text>
+          <text x="248" y="430" fill="#b7cfc4" font-family="Noto Sans TC, sans-serif" font-size="16" letter-spacing="6" writing-mode="vertical-rl">吃果長身</text>
+          <g transform="translate(106 836) rotate(-12)" filter="url(#chopL)">
+            <circle r="32" fill="none" stroke="#b4231c" stroke-width="2.6" />
+            <circle r="26" fill="none" stroke="#b4231c" stroke-width="1.15" />
+            <text y="9" text-anchor="middle" fill="#b4231c" font-family="ZCOOL XiaoWei, serif" font-size="26">翠</text>
+          </g>
+          <rect x="58" y="24" width="244" height="16" rx="8" fill="#2a211c" />
+          <circle cx="58" cy="32" r="11" fill="#3a2e28" />
+          <circle cx="302" cy="32" r="11" fill="#3a2e28" />
+          <rect x="64" y="934" width="232" height="14" rx="7" fill="#2a211c" />
+          <circle cx="64" cy="941" r="10" fill="#3a2e28" />
+          <circle cx="296" cy="941" r="10" fill="#3a2e28" />
+        </svg>
       </aside>
 
-      <div class="pad" aria-label="方向鍵">
-        <button type="button" data-dir="up" aria-label="上">▲</button>
-        <div class="pad-mid">
-          <button type="button" data-dir="left" aria-label="左">◀</button>
-          <button type="button" data-dir="right" aria-label="右">▶</button>
-        </div>
-        <button type="button" data-dir="down" aria-label="下">▼</button>
-      </div>
-    </main>
+      <div class="app">
+        <header class="top">
+          <a class="ghost" href="../">遊戲</a>
+          <div class="brand">
+            <p class="eyebrow">墨竹園</p>
+            <h1>貪吃蛇</h1>
+          </div>
+          <div class="actions">
+            <button type="button" id="pause" class="textbtn" disabled>暫停</button>
+            <button type="button" id="mute" class="textbtn" aria-pressed="false" aria-label="關閉聲音">聲音</button>
+            <button type="button" id="reset" class="textbtn">重開</button>
+          </div>
+        </header>
 
-    <script type="module" src="/src/snake/main.js"></script>
+        <section class="hud" aria-label="戰況">
+          <div class="chip pop" id="scoreStat">
+            <span>分數</span>
+            <strong id="score">0</strong>
+          </div>
+          <div class="chip">
+            <span>最佳</span>
+            <strong id="best">0</strong>
+          </div>
+          <div class="chip pop" id="lengthStat">
+            <span>長度</span>
+            <strong id="length">3</strong>
+          </div>
+          <div class="chip pace" id="paceStat" aria-label="步速 1.0">
+            <span>步速</span>
+            <strong id="pace">1.0</strong>
+            <span class="meter" aria-hidden="true"><i id="pacebar"></i></span>
+          </div>
+        </section>
+
+        <main class="stage">
+          <div class="bezel">
+            <div class="frame">
+              <canvas id="board" width="720" height="720" tabindex="0" aria-label="貪吃蛇棋盤"></canvas>
+              <p id="banner" class="banner" hidden>長一節</p>
+              <div id="veil" class="veil">
+                <div id="card" class="card">
+                  <div class="marquee" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                  <div id="seal" class="chop" hidden>
+                    <svg viewBox="0 0 120 120" aria-hidden="true">
+                      <defs>
+                        <filter id="sealInk" x="-20%" y="-20%" width="140%" height="140%">
+                          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="noise" />
+                          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.7" />
+                        </filter>
+                      </defs>
+                      <g filter="url(#sealInk)">
+                        <circle cx="60" cy="60" r="54" fill="none" stroke="#b4231c" stroke-width="3.4" />
+                        <circle cx="60" cy="60" r="44" fill="none" stroke="#b4231c" stroke-width="1.5" />
+                        <text x="60" y="76" text-anchor="middle" fill="#b4231c" font-family="ZCOOL XiaoWei, serif" font-size="48">終</text>
+                      </g>
+                    </svg>
+                  </div>
+                  <p id="kicker" class="kicker">墨竹園</p>
+                  <h2 id="veilTitle">貪吃蛇</h2>
+                  <p id="resultScore" class="result-score" hidden><span>分數</span><strong>0</strong></p>
+                  <p id="veilCopy">吃下果子就長一節。
+別撞牆，也別咬到自己。</p>
+                  <p id="bestLine" class="best">最佳 0</p>
+                  <button type="button" id="start" class="cta">開局</button>
+                  <p id="veilHint" class="hint">方向鍵、WASD，或在盤上滑動</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <p id="status" class="status">按開局開始</p>
+        <div class="pad" aria-label="方向鍵">
+          <button type="button" data-dir="up" aria-label="上">▲</button>
+          <button type="button" data-dir="left" aria-label="左">◀</button>
+          <span class="pad-core" aria-hidden="true"></span>
+          <button type="button" data-dir="right" aria-label="右">▶</button>
+          <button type="button" data-dir="down" aria-label="下">▼</button>
+        </div>
+        <p class="keys">←↑↓→ 或 WASD　空白鍵暫停　M 靜音　R 重開</p>
+        <p id="live" class="sr" aria-live="polite">開局前。吃果子長一節，別撞牆，別咬到自己。</p>
+      </div>
+
+      <aside class="wing wing-right" aria-hidden="true">
+        <svg class="scroll" viewBox="0 0 360 980" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="mountR" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#07110e" />
+              <stop offset="0.5" stop-color="#16382e" />
+              <stop offset="1" stop-color="#07110e" />
+            </linearGradient>
+            <radialGradient id="moonR" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#fff8ea" />
+              <stop offset="0.55" stop-color="#f0e2bc" />
+              <stop offset="1" stop-color="#f0e2bc" stop-opacity="0" />
+            </radialGradient>
+            <filter id="chopR" x="-30%" y="-30%" width="160%" height="160%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="noise" />
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.5" />
+            </filter>
+          </defs>
+          <rect width="360" height="980" fill="url(#mountR)" />
+          <rect x="34" y="40" width="292" height="900" fill="#0c1c18" />
+          <rect x="46" y="52" width="268" height="876" fill="none" stroke="#d7c49a" stroke-opacity="0.35" />
+          <ellipse class="moon-glow" cx="180" cy="250" rx="120" ry="120" fill="url(#moonR)" opacity="0.9" />
+          <circle cx="180" cy="250" r="48" fill="#f6f0df" />
+          <circle cx="198" cy="236" r="40" fill="#10241c" opacity="0.14" />
+          <g fill="none" stroke="#1f8f6a" stroke-width="14" stroke-linecap="round">
+            <path d="M150 500 C 250 480 270 570 200 610 C 120 660 150 730 220 770" />
+          </g>
+          <circle cx="148" cy="502" r="9" fill="#d7ffe8" />
+          <text x="70" y="150" fill="#e7fff4" font-family="ZCOOL XiaoWei, serif" font-size="36" letter-spacing="8" writing-mode="vertical-rl">一口長一節</text>
+          <text x="108" y="520" fill="#b7cfc4" font-family="Noto Sans TC, sans-serif" font-size="16" letter-spacing="6" writing-mode="vertical-rl">別咬自己</text>
+          <g transform="translate(278 848) rotate(-12)" filter="url(#chopR)">
+            <circle r="32" fill="none" stroke="#b4231c" stroke-width="2.6" />
+            <circle r="26" fill="none" stroke="#b4231c" stroke-width="1.15" />
+            <text y="9" text-anchor="middle" fill="#b4231c" font-family="ZCOOL XiaoWei, serif" font-size="26">園</text>
+          </g>
+          <ellipse cx="180" cy="680" rx="90" ry="18" fill="#d7fff0" opacity="0.05" />
+          <rect x="58" y="24" width="244" height="16" rx="8" fill="#2a211c" />
+          <circle cx="58" cy="32" r="11" fill="#3a2e28" />
+          <circle cx="302" cy="32" r="11" fill="#3a2e28" />
+          <rect x="64" y="934" width="232" height="14" rx="7" fill="#2a211c" />
+          <circle cx="64" cy="941" r="10" fill="#3a2e28" />
+          <circle cx="296" cy="941" r="10" fill="#3a2e28" />
+        </svg>
+      </aside>
+    </div>
+    <script type="module" src="./main.js"></script>
   </body>
 </html>
