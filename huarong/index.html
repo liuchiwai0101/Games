@@ -4,33 +4,195 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>華容道</title>
-    <meta name="description" content="華容道。把曹操移到出口。點選木塊，再用方向移動。" />
+    <meta name="description" content="華容道。滑動木塊，把曹操移到底下中央的出口。" />
+    <meta name="theme-color" content="#0e1218" />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@600;700&family=Outfit:wght@500;700;800&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="../play.css" />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <header class="top">
-      <a class="ghost" href="../">遊戲</a>
-      <div class="brand">
-        <p class="eyebrow">解謎</p>
-        <h1>華容道</h1>
+    <div class="cabinet">
+      <aside class="wing wing-left" aria-hidden="true">
+        <svg class="scroll" viewBox="0 0 360 680" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="inkL" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1a2636" />
+              <stop offset="0.55" stop-color="#101820" />
+              <stop offset="1" stop-color="#0c1016" />
+            </linearGradient>
+            <radialGradient id="moonL" cx="50%" cy="42%" r="50%">
+              <stop offset="0" stop-color="#fffaf0" />
+              <stop offset="0.55" stop-color="#f0e2c4" />
+              <stop offset="1" stop-color="#d9c7a0" />
+            </radialGradient>
+            <radialGradient id="glowL" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#f4ead2" stop-opacity="0.55" />
+              <stop offset="1" stop-color="#f4ead2" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <rect width="360" height="680" fill="url(#inkL)" />
+          <g stroke="#c4a574" stroke-opacity="0.22" stroke-width="1.5" fill="none">
+            <path d="M18 16 H342 V664 H18 Z" />
+            <path d="M30 28 H330 V652 H30 Z" />
+          </g>
+          <circle cx="132" cy="108" r="70" fill="url(#glowL)" />
+          <circle cx="132" cy="108" r="36" fill="url(#moonL)" />
+          <circle cx="144" cy="98" r="5" fill="#e7dcc4" opacity="0.7" />
+          <circle cx="120" cy="120" r="3.5" fill="#e4d5b4" opacity="0.55" />
+          <g fill="#d7e4ee" opacity="0.16">
+            <ellipse cx="78" cy="168" rx="64" ry="9" />
+            <ellipse cx="190" cy="198" rx="78" ry="10" />
+          </g>
+          <path d="M40 188 C68 170 78 206 108 188" fill="none" stroke="#d7e2ea" stroke-width="1.4" opacity="0.55" />
+          <path d="M0 360 L64 248 L128 332 L196 214 L270 324 L360 250 V400 H0 Z" fill="#1b2836" />
+          <path d="M0 400 L84 300 L160 392 L236 286 L360 400 V460 H0 Z" fill="#121b26" />
+          <path d="M150 300 C124 370 176 430 136 500 C108 560 168 610 130 670" fill="none" stroke="#8eabbc" stroke-width="9" stroke-linecap="round" opacity="0.72" />
+          <path d="M158 300 C138 378 188 438 150 508 C128 566 176 616 142 670" fill="none" stroke="#d5e6ef" stroke-width="2" stroke-linecap="round" opacity="0.45" />
+          <g fill="#1c2b24">
+            <path d="M58 392 L78 300 L98 392 Z" />
+            <path d="M68 366 L82 312 L96 366 Z" fill="#24382e" />
+          </g>
+          <rect x="74" y="392" width="6" height="28" fill="#2a2118" />
+          <g fill="#e6d3a8" font-family="ZCOOL XiaoWei, Noto Serif TC, serif">
+            <text x="300" y="210" text-anchor="middle" font-size="54">華</text>
+            <text x="300" y="278" text-anchor="middle" font-size="54">容</text>
+            <text x="300" y="346" text-anchor="middle" font-size="54">道</text>
+          </g>
+          <path d="M278 168 V372" stroke="#c4a574" stroke-opacity="0.45" />
+          <g>
+            <rect x="36" y="470" width="288" height="132" rx="8" fill="#12141a" stroke="#c4a574" stroke-width="3" />
+            <text x="180" y="524" text-anchor="middle" fill="#e6d3a8" font-family="ZCOOL XiaoWei, serif" font-size="30">赤壁之後</text>
+            <text x="180" y="568" text-anchor="middle" fill="#f4ecdf" font-family="Noto Sans TC, sans-serif" font-size="18">曹操北走華容</text>
+          </g>
+          <text x="180" y="640" text-anchor="middle" fill="#c4a574" font-family="Noto Sans TC, sans-serif" font-size="16" letter-spacing="6">月下狹路</text>
+        </svg>
+      </aside>
+
+      <div class="app">
+        <header class="top">
+          <a class="ghost" href="../">遊戲</a>
+          <div class="brand">
+            <p class="eyebrow">解謎</p>
+            <h1>華容道</h1>
+          </div>
+          <div class="actions">
+            <button type="button" id="undo" class="textbtn" title="撤銷（Z）" aria-keyshortcuts="Z" disabled>撤銷</button>
+            <button type="button" id="mute" class="textbtn" title="靜音（M）" aria-keyshortcuts="M" aria-pressed="false">聲音</button>
+            <button type="button" id="reset" class="textbtn" title="重開（R）" aria-keyshortcuts="R">重開</button>
+          </div>
+        </header>
+
+        <section class="hud" aria-label="進度">
+          <div class="chip" id="moveStat">
+            <span>步數</span>
+            <strong id="moves">0</strong>
+          </div>
+          <div class="chip">
+            <span>最佳</span>
+            <strong id="best" class="word">尚未</strong>
+          </div>
+          <div class="chip who">
+            <span>選中</span>
+            <strong id="who"><i id="swatch"></i><em id="whoName">曹操</em></strong>
+          </div>
+        </section>
+
+        <main class="stage">
+          <div class="bezel">
+            <div class="frame">
+              <div id="board" class="board" role="group" aria-label="棋盤">
+                <div class="gate" aria-hidden="true"><i></i></div>
+                <canvas id="dust" aria-hidden="true"></canvas>
+              </div>
+              <div id="veil" class="veil">
+                <div class="card">
+                  <div class="studs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                  <div id="seal" class="chop" hidden>
+                    <svg viewBox="0 0 120 120" aria-hidden="true">
+                      <circle cx="60" cy="60" r="54" fill="none" stroke="#c23b32" stroke-width="3.5" />
+                      <circle cx="60" cy="60" r="45" fill="none" stroke="#c23b32" stroke-width="1.4" />
+                      <text x="60" y="76" text-anchor="middle" fill="#c23b32" font-family="ZCOOL XiaoWei, Noto Serif TC, serif" font-size="48">出</text>
+                    </svg>
+                  </div>
+                  <p id="kicker" class="kicker">開匣</p>
+                  <h2 id="veilTitle">華容道</h2>
+                  <p id="result" class="result" hidden><span>步數</span><strong>0</strong></p>
+                  <p id="veilCopy">滑動木塊，讓出通路。把曹操移到底下中央的出口。</p>
+                  <p id="bestLine" class="best">尚未破關</p>
+                  <button type="button" id="go" class="cta">開局</button>
+                  <p id="veilHint" class="hint">拖動木塊，或點選後按方向鍵</p>
+                </div>
+              </div>
+            </div>
+            <p class="exit-tag" aria-hidden="true"><span id="exitText">出口</span></p>
+          </div>
+        </main>
+
+        <p id="status" class="status" aria-live="polite">滑動木塊，把曹操移到底下的出口。</p>
+        <div class="pad" aria-label="方向">
+          <button type="button" class="up" data-dir="0,-1" aria-label="上">上</button>
+          <button type="button" class="left" data-dir="-1,0" aria-label="左">左</button>
+          <button type="button" class="down" data-dir="0,1" aria-label="下">下</button>
+          <button type="button" class="right" data-dir="1,0" aria-label="右">右</button>
+        </div>
+        <p class="keys">拖動木塊 · 方向鍵或 WASD · Z 撤銷 · M 靜音 · R 重開</p>
       </div>
-      <button type="button" id="reset" class="textbtn">重開</button>
-    </header>
-    <main class="stage">
-      <p id="status" class="status">點選木塊，再按方向。曹操要到底下的出口。</p>
-      <div id="board" class="board"></div>
-      <div class="dirs" aria-label="方向">
-        <button type="button" data-dir="0,-1">上</button>
-        <button type="button" data-dir="-1,0">左</button>
-        <button type="button" data-dir="0,1">下</button>
-        <button type="button" data-dir="1,0">右</button>
-      </div>
-    </main>
+
+      <aside class="wing wing-right" aria-hidden="true">
+        <svg class="scroll" viewBox="0 0 360 680" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="inkR" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1a2636" />
+              <stop offset="1" stop-color="#0c1016" />
+            </linearGradient>
+          </defs>
+          <rect width="360" height="680" fill="url(#inkR)" />
+          <g stroke="#c4a574" stroke-opacity="0.22" stroke-width="1.5" fill="none">
+            <path d="M18 16 H342 V664 H18 Z" />
+            <path d="M30 28 H330 V652 H30 Z" />
+          </g>
+          <g fill="#c4a574">
+            <path d="M180 28 L188 46 L185 112 L180 122 L175 112 L172 46 Z" />
+            <path d="M156 108 H204 L198 118 H162 Z" fill="#e6c98a" />
+            <rect x="174" y="116" width="12" height="26" rx="2" fill="#8c6840" />
+            <circle cx="180" cy="150" r="6" />
+          </g>
+          <g transform="translate(286 96) rotate(12)">
+            <circle r="30" fill="none" stroke="#9c2b24" stroke-width="3" />
+            <circle r="23" fill="none" stroke="#9c2b24" stroke-width="1.2" />
+            <text y="8" text-anchor="middle" fill="#9c2b24" font-family="ZCOOL XiaoWei, serif" font-size="22">曹</text>
+          </g>
+          <text x="168" y="196" text-anchor="middle" fill="#e6d3a8" font-family="ZCOOL XiaoWei, serif" font-size="36">人物</text>
+          <g font-family="Noto Sans TC, sans-serif" font-size="18">
+            <rect x="70" y="220" width="18" height="18" rx="4" fill="#d04538" />
+            <text x="100" y="235" fill="#f4ecdf">曹操 · 主公</text>
+            <rect x="70" y="250" width="18" height="18" rx="4" fill="#2f9a62" />
+            <text x="100" y="265" fill="#f4ecdf">關羽</text>
+            <rect x="70" y="280" width="18" height="18" rx="4" fill="#3a342c" />
+            <text x="100" y="295" fill="#f4ecdf">張飛</text>
+            <rect x="70" y="310" width="18" height="18" rx="4" fill="#c5d0de" />
+            <text x="100" y="325" fill="#f4ecdf">趙雲</text>
+            <rect x="70" y="340" width="18" height="18" rx="4" fill="#3d4e7a" />
+            <text x="100" y="355" fill="#f4ecdf">馬超</text>
+            <rect x="70" y="370" width="18" height="18" rx="4" fill="#c48a3a" />
+            <text x="100" y="385" fill="#f4ecdf">黃忠</text>
+            <rect x="70" y="400" width="18" height="18" rx="4" fill="#e2d0b0" />
+            <text x="100" y="415" fill="#f4ecdf">兵 × 4</text>
+          </g>
+          <g>
+            <rect x="40" y="458" width="280" height="128" rx="8" fill="#12141a" stroke="#c4a574" stroke-width="3" />
+            <text x="180" y="502" text-anchor="middle" fill="#e6d3a8" font-family="ZCOOL XiaoWei, serif" font-size="26">走法</text>
+            <text x="180" y="538" text-anchor="middle" fill="#f4ecdf" font-family="Noto Sans TC, sans-serif" font-size="16">滑開空位</text>
+            <text x="180" y="564" text-anchor="middle" fill="#f4ecdf" font-family="Noto Sans TC, sans-serif" font-size="16">曹操走到下方出口</text>
+          </g>
+          <rect x="40" y="606" width="280" height="48" rx="8" fill="#c4a574" />
+          <text x="180" y="638" text-anchor="middle" fill="#2a2118" font-family="ZCOOL XiaoWei, serif" font-size="26">狹路相逢</text>
+        </svg>
+      </aside>
+    </div>
     <script type="module" src="./main.js"></script>
   </body>
 </html>
