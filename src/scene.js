@@ -496,9 +496,9 @@ const lanterns = [
     dustGeo,
     new THREE.PointsMaterial({
       color: 0xefd7a4,
-      size: 0.03,
+      size: 0.045,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.72,
       depthWrite: false,
     }),
   );
@@ -526,7 +526,7 @@ const lanterns = [
 
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.22, 0.4, 0.86);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.32, 0.46, 0.74);
   composer.addPass(bloom);
 
   const tweens = [];
@@ -670,8 +670,8 @@ const lanterns = [
     window.setTimeout(() => {
       if (pieceMap[index] !== piece) return;
       shockwave(x, z, player === 'X' ? 0xf0c56a : 0x9dffe6);
-      burst(new THREE.Vector3(x, 0.45, z), player === 'X' ? 0xffe2a4 : 0xd9fff4, player === 'X' ? 16 : 12);
-      shake = 1;
+      burst(new THREE.Vector3(x, 0.45, z), player === 'X' ? 0xffe2a4 : 0xd9fff4, player === 'X' ? 22 : 16, 1.15);
+      shake = 1.45;
     }, duration * 0.7);
   }
 
@@ -698,22 +698,22 @@ const lanterns = [
       const colors = { X: 0xffc56b, O: 0x8dffe4, draw: 0xd07070 };
       if (owner && owner !== 'draw') {
         paper.emissive.setHex(colors[owner]);
-        paper.emissiveIntensity = 0.4;
+        paper.emissiveIntensity = 0.85;
         paper.color.setHex(owner === 'O' ? 0x8fd9c8 : 0xe0b15a);
         light.color.setHex(colors[owner]);
-        light.intensity = 0.12;
+        light.intensity = 0.85;
       } else if (owner === 'draw') {
         paper.emissive.setHex(colors.draw);
-        paper.emissiveIntensity = 0.4;
+        paper.emissiveIntensity = 0.7;
         paper.color.setHex(0x6a3030);
         light.color.setHex(colors.draw);
-        light.intensity = 0.08;
+        light.intensity = 0.4;
       } else if (current) {
         paper.emissive.setHex(0x6a5432);
-        paper.emissiveIntensity = 0.4;
+        paper.emissiveIntensity = 0.7;
         paper.color.setHex(0x8d7358);
         light.color.setHex(0xffc58a);
-        light.intensity = 0.08;
+        light.intensity = 0.55;
       } else {
         paper.emissive.setHex(0x000000);
         paper.emissiveIntensity = 0;
@@ -780,12 +780,12 @@ const lanterns = [
     beam.visible = true;
     beam.scale.set(0.01, 1, 1);
     tween(beam.scale, { x: length }, { duration: 420, ease: easeOutCubic });
-    burst(start.clone().lerp(end, 0.5), color, big ? 34 : 16, big ? 1.45 : 1);
+    burst(start.clone().lerp(end, 0.5), color, big ? 48 : 24, big ? 1.6 : 1.15);
     if (big) {
-      burst(new THREE.Vector3(0, 1.3, 0), 0xf2c56a, 22, 1.7);
-      burst(new THREE.Vector3(0, 1.3, 0), 0xb8fff0, 22, 1.5);
+      burst(new THREE.Vector3(0, 1.3, 0), 0xf2c56a, 28, 1.85);
+      burst(new THREE.Vector3(0, 1.3, 0), 0xb8fff0, 28, 1.6);
     }
-    shake = 1;
+    shake = big ? 2.2 : 1.5;
   }
 
   function clearSparks() {
@@ -868,10 +868,11 @@ const lanterns = [
 
   function homeFrame() {
     const width = canvas.clientWidth || window.innerWidth;
-    const narrow = width < 800;
+    const height = canvas.clientHeight || window.innerHeight;
+    const framed = width < 860 || height > width * 0.9;
     return {
-      position: narrow ? new THREE.Vector3(0.15, 7.1, 10.6) : introTo,
-      target: narrow ? new THREE.Vector3(0, -0.85, -0.2) : new THREE.Vector3(0, 0.12, -0.2),
+      position: framed ? new THREE.Vector3(0.22, 6.35, 8.05) : introTo,
+      target: framed ? new THREE.Vector3(0, 0.18, 0.05) : new THREE.Vector3(0, 0.12, -0.2),
     };
   }
 
@@ -974,9 +975,9 @@ const lanterns = [
     const time = now / 1000;
     board.position.y = Math.sin(time * 0.9) * 0.035;
     if (shake > 0) {
-      board.position.x = (Math.random() - 0.5) * 0.03 * shake;
-      board.position.z = (Math.random() - 0.5) * 0.03 * shake;
-      shake *= 0.88;
+      board.position.x = (Math.random() - 0.5) * 0.09 * shake;
+      board.position.z = (Math.random() - 0.5) * 0.09 * shake;
+      shake *= 0.9;
       if (shake < 0.04) {
         shake = 0;
         board.position.x = 0;

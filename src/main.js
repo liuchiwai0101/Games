@@ -235,8 +235,14 @@ function paint(view) {
       seal.classList.remove('pop');
       void seal.offsetWidth;
       seal.classList.add('pop');
+      document.body.classList.remove('is-win', 'is-draw');
+      void document.body.offsetWidth;
+      document.body.classList.add(copy.seal === '和' || copy.seal === '平' ? 'is-draw' : 'is-win');
     }
-  } else banner.hidden = true;
+  } else {
+    banner.hidden = true;
+    document.body.classList.remove('is-win', 'is-draw');
+  }
 
   if (view) {
     scoreX.textContent = `${sideName('X', names)} ${wins(view, 'X')}`;
@@ -248,6 +254,10 @@ function paint(view) {
       : vanish
         ? '消子：第七子起，落子後先撤最舊一子。鍵盤 1 到 9。'
         : '點空格落子，或按鍵盤 1 到 9。';
+  } else {
+    scoreX.textContent = `${sideName('X', names)} 0`;
+    scoreO.textContent = `0 ${sideName('O', names)}`;
+    gateLabel.textContent = '三關';
   }
 
   const showRoom = mode === 'net' && roomCode;
@@ -507,7 +517,7 @@ window.addEventListener('keydown', (event) => {
   tryMove(index);
 });
 
-window.addEventListener('pointerdown', () => {}, { once: true });
+window.addEventListener('pointerdown', () => audio.prime(), { once: true });
 window.addEventListener('resize', () => world?.resize());
 
 if (world) world.onPick = (index) => tryMove(index);
