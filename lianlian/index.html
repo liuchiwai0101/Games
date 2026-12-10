@@ -4,31 +4,174 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>連連看</title>
-    <meta name="description" content="連連看。兩枚相同的圖案，連線轉彎不超過兩次。" />
+    <meta name="description" content="連連看。點兩枚相同的牌，連線最多轉兩個彎。" />
+    <meta name="theme-color" content="#070b16" />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Outfit:wght@500;700;800&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="../play.css" />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <header class="top">
-      <a class="ghost" href="../">遊戲</a>
-      <div class="brand">
-        <p class="eyebrow">解謎</p>
-        <h1>連連看</h1>
+    <div class="salon">
+      <aside class="wing wing-left" aria-hidden="true">
+        <svg class="sky" viewBox="0 0 360 980" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="nightL" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1a2748" />
+              <stop offset="0.55" stop-color="#0c1428" />
+              <stop offset="1" stop-color="#070b16" />
+            </linearGradient>
+            <radialGradient id="moonL" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#f7f4ea" stop-opacity="0.9" />
+              <stop offset="1" stop-color="#f7f4ea" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <rect width="360" height="980" fill="url(#nightL)" />
+          <circle cx="250" cy="150" r="78" fill="url(#moonL)" opacity="0.55" />
+          <circle cx="250" cy="150" r="46" fill="none" stroke="#f4f0e6" stroke-opacity="0.28" />
+          <g fill="#f7f4ea" stroke="#e7d7a8" stroke-opacity="0.45" stroke-width="1">
+            <path d="M70 280 L120 250 L168 290 L210 240" fill="none" />
+            <path d="M80 620 L130 580 L190 640 L240 590" fill="none" />
+            <path d="M48 820 L96 790 L150 840" fill="none" />
+          </g>
+          <g fill="#f7f4ea">
+            <circle class="star" cx="70" cy="280" r="2.4" />
+            <circle class="star" cx="120" cy="250" r="1.6" />
+            <circle class="star" cx="168" cy="290" r="2.1" />
+            <circle class="star" cx="210" cy="240" r="1.4" />
+            <circle class="star" cx="80" cy="620" r="2" />
+            <circle class="star" cx="130" cy="580" r="1.5" />
+            <circle class="star" cx="190" cy="640" r="2.2" />
+            <circle class="star" cx="240" cy="590" r="1.3" />
+            <circle class="star" cx="48" cy="820" r="1.8" />
+            <circle class="star" cx="96" cy="790" r="2.4" />
+            <circle class="star" cx="150" cy="840" r="1.5" />
+            <circle cx="40" cy="120" r="1.1" opacity="0.55" />
+            <circle cx="300" cy="340" r="1.2" opacity="0.4" />
+            <circle cx="280" cy="760" r="1" opacity="0.45" />
+            <circle cx="30" cy="480" r="1.3" opacity="0.35" />
+          </g>
+        </svg>
+        <p class="wing-title">連連看</p>
+        <p class="wing-note">兩枚相同<br />轉彎不過二次</p>
+      </aside>
+
+      <div class="app">
+        <header class="top">
+          <a class="ghost" href="../">遊戲</a>
+          <div class="brand">
+            <p class="eyebrow">解謎</p>
+            <h1>連連看</h1>
+          </div>
+          <div class="actions">
+            <button type="button" id="pause" class="textbtn" aria-pressed="false">暫停</button>
+            <button type="button" id="mute" class="textbtn" aria-pressed="false" aria-label="關閉聲音">聲音</button>
+            <button type="button" id="reset" class="textbtn">重開</button>
+          </div>
+        </header>
+
+        <section class="hud" aria-label="戰況">
+          <div class="chip"><span>剩餘</span><strong id="left">24</strong></div>
+          <div class="chip"><span>時間</span><strong id="time">0:00</strong></div>
+          <div class="chip" id="comboChip"><span>連擊</span><strong id="combo">0</strong></div>
+          <div class="chip" id="scoreChip"><span>分數</span><strong id="score">0</strong></div>
+        </section>
+        <div class="meterline" id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0" aria-label="已連 0 對，共 24 對">
+          <i id="progressBar"></i>
+        </div>
+
+        <main class="stage">
+          <div class="bezel">
+            <div class="tray" id="tray">
+              <div id="grid" class="grid" role="group" aria-label="牌面"></div>
+              <svg id="thread" class="thread" aria-hidden="true">
+                <defs>
+                  <linearGradient id="silk" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#fffaf0" />
+                    <stop offset="0.5" stop-color="#bffff0" />
+                    <stop offset="1" stop-color="#f0d48a" />
+                  </linearGradient>
+                </defs>
+                <path id="silkShade" />
+                <path id="silkGlow" />
+                <path id="silkCore" />
+              </svg>
+              <canvas id="fx" aria-hidden="true"></canvas>
+              <p id="banner" class="banner" hidden>連擊</p>
+            </div>
+          </div>
+        </main>
+
+        <div class="toolbar">
+          <button type="button" id="hint" class="textbtn">提示</button>
+          <p id="status" class="status" aria-live="polite">點開始。兩枚相同的牌，連線最多轉兩個彎。</p>
+          <button type="button" id="mix" class="textbtn">重排</button>
+        </div>
+        <p id="keys" class="keys">方向鍵移動　Enter 選取　H 提示　S 重排　P 暫停　M 靜音　R 重開</p>
+
+        <div id="veil" class="veil" role="dialog" aria-modal="true" aria-labelledby="veilTitle">
+          <div class="card">
+            <div id="seal" class="chop" hidden>
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <rect x="10" y="10" width="100" height="100" fill="none" stroke="#c4372f" stroke-width="4" />
+                <rect x="18" y="18" width="84" height="84" fill="none" stroke="#c4372f" stroke-width="1.4" />
+                <text x="60" y="78" text-anchor="middle" fill="#c4372f" font-family="ZCOOL XiaoWei, serif" font-size="52">成</text>
+              </svg>
+            </div>
+            <p id="kicker" class="kicker">開局</p>
+            <h2 id="veilTitle">連連看</h2>
+            <p id="resultTime" class="result" hidden><span>用時</span><strong>0:00</strong></p>
+            <p id="resultScore" class="result scoreline" hidden><span>分數</span><strong>0</strong></p>
+            <p id="veilCopy">點兩枚相同的牌。連線最多轉兩個彎，空位和盤外都能走。</p>
+            <p id="bestLine" class="best">還沒有紀錄</p>
+            <button type="button" id="serve" class="cta">開始</button>
+            <p id="veilHint" class="hint">方向鍵選擇，Enter 確認</p>
+          </div>
+        </div>
       </div>
-      <button type="button" id="reset" class="textbtn">重開</button>
-    </header>
-    <main class="stage">
-      <p id="status" class="status">點兩枚相同圖案。連線最多轉兩個彎。</p>
-      <div class="toolbar">
-        <button type="button" id="hint" class="textbtn">提示</button>
-        <button type="button" id="mix" class="textbtn">重排</button>
-      </div>
-      <div id="grid" class="grid"></div>
-    </main>
+
+      <aside class="wing wing-right" aria-hidden="true">
+        <svg class="sky" viewBox="0 0 360 980" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="nightR" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#172443" />
+              <stop offset="1" stop-color="#070b16" />
+            </linearGradient>
+            <linearGradient id="porcelain" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fffdf8" />
+              <stop offset="1" stop-color="#f0e6d4" />
+            </linearGradient>
+          </defs>
+          <rect width="360" height="980" fill="url(#nightR)" />
+          <g fill="#f7f4ea" opacity="0.8">
+            <circle class="star" cx="60" cy="120" r="1.4" />
+            <circle class="star" cx="280" cy="200" r="2" />
+            <circle class="star" cx="90" cy="860" r="1.6" />
+            <circle class="star" cx="300" cy="780" r="1.2" />
+            <circle cx="40" cy="420" r="1" opacity="0.45" />
+            <circle cx="320" cy="520" r="1.1" opacity="0.4" />
+          </g>
+          <g>
+            <rect x="78" y="300" width="204" height="86" rx="16" fill="url(#porcelain)" />
+            <rect x="78" y="300" width="204" height="86" rx="16" fill="none" stroke="#e7d7a8" stroke-width="2" />
+            <text x="180" y="358" text-anchor="middle" fill="#c4841a" font-family="ZCOOL XiaoWei, serif" font-size="48">日</text>
+          </g>
+          <g>
+            <rect x="102" y="410" width="204" height="86" rx="16" fill="url(#porcelain)" />
+            <rect x="102" y="410" width="204" height="86" rx="16" fill="none" stroke="#d5deea" stroke-width="2" />
+            <text x="204" y="468" text-anchor="middle" fill="#5c6d86" font-family="ZCOOL XiaoWei, serif" font-size="48">月</text>
+          </g>
+          <g>
+            <rect x="70" y="520" width="204" height="86" rx="16" fill="url(#porcelain)" />
+            <rect x="70" y="520" width="204" height="86" rx="16" fill="none" stroke="#e7d7a8" stroke-width="2" />
+            <text x="172" y="578" text-anchor="middle" fill="#c49612" font-family="ZCOOL XiaoWei, serif" font-size="48">星</text>
+          </g>
+        </svg>
+        <p class="wing-note wing-note-right">沿空位繞過去<br />盤外也算一路</p>
+      </aside>
+    </div>
     <script type="module" src="./main.js"></script>
   </body>
 </html>
