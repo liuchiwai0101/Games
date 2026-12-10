@@ -335,9 +335,9 @@ h1 {
 .veil.lost .chop { animation: stamp 0.55s cubic-bezier(0.15, 1.5, 0.3, 1) both; }
 
 @keyframes stamp {
-  0% { transform: rotate(-18deg) scale(1.55); opacity: 0; }
-  62% { transform: rotate(-6deg) scale(0.92); opacity: 1; }
-  100% { transform: rotate(-8deg) scale(1); opacity: 1; }
+  0% { transform: rotate(-26deg) scale(1.7); opacity: 0; }
+  62% { transform: rotate(-8deg) scale(0.9); opacity: 1; }
+  100% { transform: rotate(-12deg) scale(1); opacity: 1; }
 }
 
 .kicker {

@@ -27,6 +27,10 @@
               <stop offset="0.55" stop-color="#0c1c18" />
               <stop offset="1" stop-color="#081410" />
             </linearGradient>
+            <filter id="chopL" x="-30%" y="-30%" width="160%" height="160%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="noise" />
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.5" />
+            </filter>
           </defs>
           <rect width="360" height="980" fill="url(#mountL)" />
           <rect x="34" y="40" width="292" height="900" fill="url(#paperL)" />
@@ -56,9 +60,10 @@
           <ellipse cx="180" cy="760" rx="110" ry="26" fill="#d7fff0" opacity="0.06" />
           <text x="286" y="180" fill="#e7fff4" font-family="ZCOOL XiaoWei, serif" font-size="40" letter-spacing="8" writing-mode="vertical-rl">墨竹園</text>
           <text x="248" y="430" fill="#b7cfc4" font-family="Noto Sans TC, sans-serif" font-size="16" letter-spacing="6" writing-mode="vertical-rl">吃果長身</text>
-          <g transform="translate(78 800) rotate(-8)">
-            <rect width="56" height="56" fill="none" stroke="#c4372f" stroke-width="3" />
-            <text x="28" y="38" text-anchor="middle" fill="#c4372f" font-family="ZCOOL XiaoWei, serif" font-size="28">翠</text>
+          <g transform="translate(106 836) rotate(-12)" filter="url(#chopL)">
+            <circle r="32" fill="none" stroke="#b4231c" stroke-width="2.6" />
+            <circle r="26" fill="none" stroke="#b4231c" stroke-width="1.15" />
+            <text y="9" text-anchor="middle" fill="#b4231c" font-family="ZCOOL XiaoWei, serif" font-size="26">翠</text>
           </g>
           <rect x="58" y="24" width="244" height="16" rx="8" fill="#2a211c" />
           <circle cx="58" cy="32" r="11" fill="#3a2e28" />
@@ -115,14 +120,14 @@
                     <svg viewBox="0 0 120 120" aria-hidden="true">
                       <defs>
                         <filter id="sealInk" x="-20%" y="-20%" width="140%" height="140%">
-                          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="noise" />
-                          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.4" />
+                          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="noise" />
+                          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.7" />
                         </filter>
                       </defs>
                       <g filter="url(#sealInk)">
-                        <rect x="10" y="10" width="100" height="100" rx="4" fill="none" stroke="#c4372f" stroke-width="4" />
-                        <rect x="18" y="18" width="84" height="84" fill="none" stroke="#c4372f" stroke-width="1.4" />
-                        <text x="60" y="78" text-anchor="middle" fill="#c4372f" font-family="ZCOOL XiaoWei, serif" font-size="48">終</text>
+                        <circle cx="60" cy="60" r="54" fill="none" stroke="#b4231c" stroke-width="3.4" />
+                        <circle cx="60" cy="60" r="44" fill="none" stroke="#b4231c" stroke-width="1.5" />
+                        <text x="60" y="76" text-anchor="middle" fill="#b4231c" font-family="ZCOOL XiaoWei, serif" font-size="48">終</text>
                       </g>
                     </svg>
                   </div>
@@ -165,6 +170,10 @@
               <stop offset="0.55" stop-color="#f0e2bc" />
               <stop offset="1" stop-color="#f0e2bc" stop-opacity="0" />
             </radialGradient>
+            <filter id="chopR" x="-30%" y="-30%" width="160%" height="160%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="noise" />
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.5" />
+            </filter>
           </defs>
           <rect width="360" height="980" fill="url(#mountR)" />
           <rect x="34" y="40" width="292" height="900" fill="#0c1c18" />
@@ -178,9 +187,10 @@
           <circle cx="148" cy="502" r="9" fill="#d7ffe8" />
           <text x="70" y="150" fill="#e7fff4" font-family="ZCOOL XiaoWei, serif" font-size="36" letter-spacing="8" writing-mode="vertical-rl">一口長一節</text>
           <text x="108" y="520" fill="#b7cfc4" font-family="Noto Sans TC, sans-serif" font-size="16" letter-spacing="6" writing-mode="vertical-rl">別咬自己</text>
-          <g transform="translate(250 820) rotate(6)">
-            <rect width="56" height="56" fill="none" stroke="#c4372f" stroke-width="3" />
-            <text x="28" y="38" text-anchor="middle" fill="#c4372f" font-family="ZCOOL XiaoWei, serif" font-size="28">園</text>
+          <g transform="translate(278 848) rotate(-12)" filter="url(#chopR)">
+            <circle r="32" fill="none" stroke="#b4231c" stroke-width="2.6" />
+            <circle r="26" fill="none" stroke="#b4231c" stroke-width="1.15" />
+            <text y="9" text-anchor="middle" fill="#b4231c" font-family="ZCOOL XiaoWei, serif" font-size="26">園</text>
           </g>
           <ellipse cx="180" cy="680" rx="90" ry="18" fill="#d7fff0" opacity="0.05" />
           <rect x="58" y="24" width="244" height="16" rx="8" fill="#2a211c" />
