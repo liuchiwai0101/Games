@@ -374,21 +374,24 @@ h1 {
 }
 
 .chop {
-  width: 84px;
-  height: 84px;
+  width: 96px;
+  height: 96px;
   margin: 0 auto 2px;
-  color: var(--cinnabar);
+  display: block;
+  border: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
 }
 
 .chop svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .chop[hidden] { display: none !important; }
-.veil.draw .chop { color: #8fd0c0; }
-.veil.end .chop { animation: stamp 0.55s cubic-bezier(0.16, 1.35, 0.3, 1) both; }
+.veil.end .chop { animation: stamp 0.55s cubic-bezier(0.15, 1.5, 0.3, 1) both; }
 
 @keyframes stamp {
-  0% { transform: rotate(-18deg) scale(1.55); opacity: 0; }
-  60% { transform: rotate(-4deg) scale(0.94); opacity: 1; }
-  100% { transform: rotate(-7deg) scale(1); opacity: 1; }
+  0% { transform: rotate(-26deg) scale(1.7); opacity: 0; }
+  62% { transform: rotate(-8deg) scale(0.9); opacity: 1; }
+  100% { transform: rotate(-12deg) scale(1); opacity: 1; }
 }
 
 .kicker {

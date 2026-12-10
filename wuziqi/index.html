@@ -125,9 +125,17 @@
                   <div class="ornament" aria-hidden="true"><i class="pip black"></i><b></b><i class="pip white"></i></div>
                   <div id="seal" class="chop" hidden>
                     <svg viewBox="0 0 120 120" aria-hidden="true">
-                      <rect x="10" y="10" width="100" height="100" fill="none" stroke="currentColor" stroke-width="4" />
-                      <rect x="18" y="18" width="84" height="84" fill="none" stroke="currentColor" stroke-width="1.5" />
-                      <text id="sealText" x="60" y="78" text-anchor="middle" fill="currentColor" font-family="ZCOOL XiaoWei, serif" font-size="52">勝</text>
+                      <defs>
+                        <filter id="wzInk" x="-20%" y="-20%" width="140%" height="140%">
+                          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="noise" />
+                          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.7" />
+                        </filter>
+                      </defs>
+                      <g filter="url(#wzInk)">
+                        <circle cx="60" cy="60" r="54" fill="none" stroke="#b4231c" stroke-width="3.4" />
+                        <circle cx="60" cy="60" r="44" fill="none" stroke="#b4231c" stroke-width="1.5" />
+                        <text id="sealText" x="60" y="76" text-anchor="middle" fill="#b4231c" font-family="ZCOOL XiaoWei, serif" font-size="48">勝</text>
+                      </g>
                     </svg>
                   </div>
                   <p id="kicker" class="kicker">開局</p>
