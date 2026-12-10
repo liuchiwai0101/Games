@@ -4,62 +4,142 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>中國象棋</title>
-    <meta name="description" content="中國象棋。楚河漢界，紅方先走。可同機，或跟電腦下。" />
+    <meta name="description" content="中國象棋。楚河漢界，紅方先走。可對電腦，或同機對坐。" />
+    <meta name="theme-color" content="#141210" />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@600;700&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="../play.css" />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <header class="top">
-      <a class="ghost" href="../">遊戲</a>
-      <div class="brand">
-        <p class="eyebrow">棋</p>
-        <h1>中國象棋</h1>
-      </div>
-      <button type="button" id="reset" class="textbtn">重開</button>
-    </header>
-    <main class="stage">
-      <div class="modes" role="group" aria-label="對手">
-        <button type="button" data-mode="ai" class="textbtn on">電腦</button>
-        <button type="button" data-mode="hot" class="textbtn">同機</button>
-      </div>
-      <p id="status" class="status">紅方先走。</p>
-      <div class="xiang">
-        <div class="sheet">
-          <svg class="lines" viewBox="0 0 8 9" aria-hidden="true">
-            <g fill="none" stroke="#6a4524" stroke-width="0.045">
-              <line x1="0" y1="0" x2="8" y2="0" />
-              <line x1="0" y1="1" x2="8" y2="1" />
-              <line x1="0" y1="2" x2="8" y2="2" />
-              <line x1="0" y1="3" x2="8" y2="3" />
-              <line x1="0" y1="4" x2="8" y2="4" />
-              <line x1="0" y1="5" x2="8" y2="5" />
-              <line x1="0" y1="6" x2="8" y2="6" />
-              <line x1="0" y1="7" x2="8" y2="7" />
-              <line x1="0" y1="8" x2="8" y2="8" />
-              <line x1="0" y1="9" x2="8" y2="9" />
-              <line x1="0" y1="0" x2="0" y2="9" />
-              <line x1="8" y1="0" x2="8" y2="9" />
-              <line x1="1" y1="0" x2="1" y2="4" /><line x1="1" y1="5" x2="1" y2="9" />
-              <line x1="2" y1="0" x2="2" y2="4" /><line x1="2" y1="5" x2="2" y2="9" />
-              <line x1="3" y1="0" x2="3" y2="4" /><line x1="3" y1="5" x2="3" y2="9" />
-              <line x1="4" y1="0" x2="4" y2="4" /><line x1="4" y1="5" x2="4" y2="9" />
-              <line x1="5" y1="0" x2="5" y2="4" /><line x1="5" y1="5" x2="5" y2="9" />
-              <line x1="6" y1="0" x2="6" y2="4" /><line x1="6" y1="5" x2="6" y2="9" />
-              <line x1="7" y1="0" x2="7" y2="4" /><line x1="7" y1="5" x2="7" y2="9" />
-              <line x1="3" y1="0" x2="5" y2="2" /><line x1="5" y1="0" x2="3" y2="2" />
-              <line x1="3" y1="7" x2="5" y2="9" /><line x1="5" y1="7" x2="3" y2="9" />
-            </g>
-            <text x="2" y="4.68" text-anchor="middle" font-size="0.38" fill="#6a4524">楚河</text>
-            <text x="6" y="4.68" text-anchor="middle" font-size="0.38" fill="#6a4524">漢界</text>
-          </svg>
-          <div id="layer"></div>
+    <div class="study">
+      <aside class="wall wall-left" aria-hidden="true">
+        <p>觀棋不語真君子</p>
+      </aside>
+      <div class="app">
+        <header class="top">
+          <a class="ghost" href="../">遊戲</a>
+          <div class="brand">
+            <p class="eyebrow">對弈</p>
+            <h1>中國象棋</h1>
+          </div>
+          <div class="actions">
+            <button type="button" id="mute" class="textbtn" aria-pressed="false" aria-label="關閉聲音">聲音</button>
+            <button type="button" id="undo" class="textbtn" disabled>悔棋</button>
+            <button type="button" id="reset" class="textbtn">重開</button>
+          </div>
+        </header>
+
+        <section class="hud" aria-label="對局">
+          <div class="chip side r" id="redChip">
+            <i class="pip" aria-hidden="true"></i>
+            <span>紅方</span>
+            <div class="caps" id="redCaps"></div>
+          </div>
+          <div class="chip count">
+            <span>步</span>
+            <strong id="ply">0</strong>
+          </div>
+          <div class="chip side b" id="blackChip">
+            <i class="pip" aria-hidden="true"></i>
+            <span>黑方</span>
+            <div class="caps" id="blackCaps"></div>
+          </div>
+        </section>
+
+        <div class="modes" role="group" aria-label="對手">
+          <button type="button" data-mode="ai" class="textbtn on" aria-pressed="true">對電腦</button>
+          <button type="button" data-mode="hot" class="textbtn" aria-pressed="false">同機</button>
         </div>
+
+        <main class="stage">
+          <div class="bezel">
+            <i class="brass tl" aria-hidden="true"></i>
+            <i class="brass tr" aria-hidden="true"></i>
+            <i class="brass bl" aria-hidden="true"></i>
+            <i class="brass br" aria-hidden="true"></i>
+            <div class="board" id="board">
+              <div class="ranks top" aria-hidden="true">
+                <span style="left:0%">1</span><span style="left:12.5%">2</span><span style="left:25%">3</span><span style="left:37.5%">4</span><span style="left:50%">5</span><span style="left:62.5%">6</span><span style="left:75%">7</span><span style="left:87.5%">8</span><span style="left:100%">9</span>
+              </div>
+              <div class="grid" id="grid">
+                <div class="river" aria-hidden="true"></div>
+                <svg class="lines" viewBox="0 0 8 9" overflow="visible" aria-hidden="true">
+                  <g fill="none" stroke="#5c3418" stroke-linecap="square">
+                    <g stroke-width="0.055">
+                      <line x1="0" y1="0" x2="8" y2="0" />
+                      <line x1="0" y1="9" x2="8" y2="9" />
+                      <line x1="0" y1="0" x2="0" y2="9" />
+                      <line x1="8" y1="0" x2="8" y2="9" />
+                    </g>
+                    <g stroke-width="0.032">
+                      <line x1="0" y1="1" x2="8" y2="1" />
+                      <line x1="0" y1="2" x2="8" y2="2" />
+                      <line x1="0" y1="3" x2="8" y2="3" />
+                      <line x1="0" y1="4" x2="8" y2="4" />
+                      <line x1="0" y1="5" x2="8" y2="5" />
+                      <line x1="0" y1="6" x2="8" y2="6" />
+                      <line x1="0" y1="7" x2="8" y2="7" />
+                      <line x1="0" y1="8" x2="8" y2="8" />
+                      <line x1="1" y1="0" x2="1" y2="4" /><line x1="1" y1="5" x2="1" y2="9" />
+                      <line x1="2" y1="0" x2="2" y2="4" /><line x1="2" y1="5" x2="2" y2="9" />
+                      <line x1="3" y1="0" x2="3" y2="4" /><line x1="3" y1="5" x2="3" y2="9" />
+                      <line x1="4" y1="0" x2="4" y2="4" /><line x1="4" y1="5" x2="4" y2="9" />
+                      <line x1="5" y1="0" x2="5" y2="4" /><line x1="5" y1="5" x2="5" y2="9" />
+                      <line x1="6" y1="0" x2="6" y2="4" /><line x1="6" y1="5" x2="6" y2="9" />
+                      <line x1="7" y1="0" x2="7" y2="4" /><line x1="7" y1="5" x2="7" y2="9" />
+                      <line x1="3" y1="0" x2="5" y2="2" /><line x1="5" y1="0" x2="3" y2="2" />
+                      <line x1="3" y1="7" x2="5" y2="9" /><line x1="5" y1="7" x2="3" y2="9" />
+                    </g>
+                    <path stroke-width="0.028" d="M0.87 1.87h-0.18M0.87 1.87v-0.18M0.87 2.13h-0.18M0.87 2.13v0.18M1.13 1.87h0.18M1.13 1.87v-0.18M1.13 2.13h0.18M1.13 2.13v0.18M6.87 1.87h-0.18M6.87 1.87v-0.18M6.87 2.13h-0.18M6.87 2.13v0.18M7.13 1.87h0.18M7.13 1.87v-0.18M7.13 2.13h0.18M7.13 2.13v0.18M0.87 6.87h-0.18M0.87 6.87v-0.18M0.87 7.13h-0.18M0.87 7.13v0.18M1.13 6.87h0.18M1.13 6.87v-0.18M1.13 7.13h0.18M1.13 7.13v0.18M6.87 6.87h-0.18M6.87 6.87v-0.18M6.87 7.13h-0.18M6.87 7.13v0.18M7.13 6.87h0.18M7.13 6.87v-0.18M7.13 7.13h0.18M7.13 7.13v0.18M0.13 2.87h0.18M0.13 2.87v-0.18M0.13 3.13h0.18M0.13 3.13v0.18M7.87 2.87h-0.18M7.87 2.87v-0.18M7.87 3.13h-0.18M7.87 3.13v0.18M1.87 2.87h-0.18M1.87 2.87v-0.18M1.87 3.13h-0.18M1.87 3.13v0.18M2.13 2.87h0.18M2.13 2.87v-0.18M2.13 3.13h0.18M2.13 3.13v0.18M3.87 2.87h-0.18M3.87 2.87v-0.18M3.87 3.13h-0.18M3.87 3.13v0.18M4.13 2.87h0.18M4.13 2.87v-0.18M4.13 3.13h0.18M4.13 3.13v0.18M5.87 2.87h-0.18M5.87 2.87v-0.18M5.87 3.13h-0.18M5.87 3.13v0.18M6.13 2.87h0.18M6.13 2.87v-0.18M6.13 3.13h0.18M6.13 3.13v0.18M0.13 5.87h0.18M0.13 5.87v-0.18M0.13 6.13h0.18M0.13 6.13v0.18M7.87 5.87h-0.18M7.87 5.87v-0.18M7.87 6.13h-0.18M7.87 6.13v0.18M1.87 5.87h-0.18M1.87 5.87v-0.18M1.87 6.13h-0.18M1.87 6.13v0.18M2.13 5.87h0.18M2.13 5.87v-0.18M2.13 6.13h0.18M2.13 6.13v0.18M3.87 5.87h-0.18M3.87 5.87v-0.18M3.87 6.13h-0.18M3.87 6.13v0.18M4.13 5.87h0.18M4.13 5.87v-0.18M4.13 6.13h0.18M4.13 6.13v0.18M5.87 5.87h-0.18M5.87 5.87v-0.18M5.87 6.13h-0.18M5.87 6.13v0.18M6.13 5.87h0.18M6.13 5.87v-0.18M6.13 6.13h0.18M6.13 6.13v0.18" />
+                  </g>
+                  <g fill="#5c3418" font-family="Noto Serif TC, ZCOOL XiaoWei, WenQuanYi Micro Hei, serif" font-size="0.56">
+                    <text x="1.15" y="4.7" text-anchor="middle">楚</text>
+                    <text x="2.5" y="4.7" text-anchor="middle">河</text>
+                    <text x="5.5" y="4.7" text-anchor="middle">漢</text>
+                    <text x="6.85" y="4.7" text-anchor="middle">界</text>
+                  </g>
+                </svg>
+                <div id="layer"></div>
+                <div id="hints"></div>
+                <div id="aim" hidden></div>
+              </div>
+              <div class="ranks bot" aria-hidden="true">
+                <span style="left:0%">九</span><span style="left:12.5%">八</span><span style="left:25%">七</span><span style="left:37.5%">六</span><span style="left:50%">五</span><span style="left:62.5%">四</span><span style="left:75%">三</span><span style="left:87.5%">二</span><span style="left:100%">一</span>
+              </div>
+              <canvas id="fx" aria-hidden="true"></canvas>
+              <p id="banner" class="banner" hidden>將軍</p>
+              <div id="veil" class="veil">
+                <div class="card">
+                  <div id="seal" class="chop" hidden>
+                    <svg viewBox="0 0 100 100" aria-hidden="true">
+                      <rect x="7" y="7" width="86" height="86" fill="none" stroke="#9d1c16" stroke-width="4" />
+                      <rect x="14" y="14" width="72" height="72" fill="none" stroke="#9d1c16" stroke-width="1.4" />
+                      <text x="50" y="66" text-anchor="middle" fill="#9d1c16" font-family="ZCOOL XiaoWei, Noto Serif TC, serif" font-size="46">勝</text>
+                    </svg>
+                  </div>
+                  <p class="mark" id="mark" aria-hidden="true">弈</p>
+                  <p id="kicker" class="kicker">楚河漢界</p>
+                  <h2 id="veilTitle">中國象棋</h2>
+                  <p id="veilCopy">紅方先走，你執紅。車馬炮相仕兵，將帥不出九宮。</p>
+                  <button type="button" id="seat" class="cta">入座</button>
+                  <p id="veilHint" class="hint">點子，或拖到目的地</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <p id="status" class="status">紅方先走</p>
+        <p id="keys" class="keys">點子或拖子走棋　U 悔棋　M 靜音　R 重開</p>
+        <p id="live" class="sr" aria-live="polite"></p>
       </div>
-    </main>
+      <aside class="wall wall-right" aria-hidden="true">
+        <p>起手無回大丈夫</p>
+      </aside>
+    </div>
     <script type="module" src="./main.js"></script>
   </body>
 </html>
