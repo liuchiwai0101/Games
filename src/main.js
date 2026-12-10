@@ -230,7 +230,10 @@ function paint(view) {
     banner.hidden = false;
     bannerText.textContent = copy.text;
     bannerAction.textContent = copy.action;
-    seal.textContent = copy.seal;
+    const mark = seal.querySelector('text');
+    mark.textContent = copy.seal;
+    mark.setAttribute('font-size', copy.seal.length > 1 ? '30' : '48');
+    mark.setAttribute('y', copy.seal.length > 1 ? '70' : '76');
     if (changed) {
       seal.classList.remove('pop');
       void seal.offsetWidth;
