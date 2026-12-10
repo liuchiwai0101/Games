@@ -5,36 +5,130 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>2048</title>
     <meta name="description" content="滑動合併相同數字，湊到 2048。" />
+    <meta name="theme-color" content="#070b14" />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Outfit:wght@500;700;800&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="../play.css" />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <header class="top">
-      <a class="ghost" href="../">遊戲</a>
-      <div class="brand">
-        <p class="eyebrow">解謎</p>
-        <h1>2048</h1>
+    <div class="shell">
+      <aside class="wing wing-left" aria-hidden="true">
+        <p class="wing-kicker">數字階梯</p>
+        <ol class="ladder">
+          <li class="mini v2">2</li>
+          <li class="mini v8">8</li>
+          <li class="mini v32">32</li>
+          <li class="mini v128">128</li>
+          <li class="mini v512">512</li>
+          <li class="mini v2048">2048</li>
+        </ol>
+        <p class="wing-copy">越高越亮</p>
+      </aside>
+      <div class="app">
+        <header class="top">
+          <a class="ghost" href="../">遊戲</a>
+          <div class="brand">
+            <p class="eyebrow">解謎</p>
+            <h1>2048</h1>
+          </div>
+          <div class="actions">
+            <button type="button" id="undo" class="textbtn" disabled>撤銷</button>
+            <button type="button" id="mute" class="textbtn" aria-pressed="false" aria-label="關閉聲音">聲音</button>
+            <button type="button" id="reset" class="textbtn">重開</button>
+          </div>
+        </header>
+
+        <section class="hud" aria-label="戰況">
+          <div class="chips">
+            <div class="chip" id="scoreStat">
+              <span>分數</span>
+              <strong id="score">0</strong>
+            </div>
+            <div class="chip" id="bestStat">
+              <span>最佳</span>
+              <strong id="best">0</strong>
+            </div>
+            <div class="chip" id="moveStat">
+              <span>步</span>
+              <strong id="moves">0</strong>
+            </div>
+            <div class="chip" id="goalStat">
+              <span>最高</span>
+              <strong id="peak">0</strong>
+            </div>
+          </div>
+          <div class="track" id="track">
+            <span>目標</span>
+            <span class="meter" aria-hidden="true"><i id="goalbar"></i></span>
+            <b>2048</b>
+          </div>
+        </section>
+
+        <main class="stage">
+          <div class="bezel" id="bezel">
+            <div class="frame" id="frame">
+              <div class="board" id="board">
+                <div class="pits" id="pits"></div>
+                <div class="tiles" id="tiles"></div>
+                <canvas id="fx" class="fx" aria-hidden="true"></canvas>
+                <div class="floats" id="floats"></div>
+                <p id="banner" class="banner" hidden>新高</p>
+                <div id="flash" class="flash" hidden></div>
+              </div>
+              <div id="veil" class="veil">
+                <div class="card">
+                  <div class="marquee" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                  <div id="seal" class="chop win" hidden>
+                    <svg viewBox="0 0 120 120" aria-hidden="true">
+                      <circle class="seal-round" cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-width="3" />
+                      <circle class="seal-round" cx="60" cy="60" r="36" fill="none" stroke="currentColor" stroke-width="1.2" />
+                      <rect class="seal-square" x="18" y="18" width="84" height="84" rx="10" fill="none" stroke="currentColor" stroke-width="3" />
+                      <text id="sealChar" x="60" y="74" text-anchor="middle">成</text>
+                    </svg>
+                  </div>
+                  <p id="kicker" class="kicker">開局</p>
+                  <h2 id="veilTitle">2048</h2>
+                  <p id="resultScore" class="result-score" hidden><span>分數</span><strong>0</strong></p>
+                  <p id="veilCopy">滑動整排，相同數字合成下一個。目標是 2048，達成後還可以繼續。</p>
+                  <p id="bestLine" class="best">最佳 0</p>
+                  <button type="button" id="cta" class="cta">開始</button>
+                  <p id="veilHint" class="hint">方向鍵、滑動，或按方向鈕</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <p id="status" class="status">按開始</p>
+        <div class="pad" id="pad">
+          <button type="button" data-dir="up" aria-label="向上">▲</button>
+          <button type="button" data-dir="left" aria-label="向左">◀</button>
+          <button type="button" data-dir="down" aria-label="向下">▼</button>
+          <button type="button" data-dir="right" aria-label="向右">▶</button>
+        </div>
+        <p id="keys" class="keys">↑↓←→ 或 WASD 移動　Z 撤銷　M 靜音　R 重開</p>
+        <p id="live" class="sr" aria-live="polite">開局。滑動合併相同數字，湊到 2048。</p>
       </div>
-      <button type="button" id="reset" class="textbtn">重開</button>
-    </header>
-    <main class="stage">
-      <div class="scores">
-        <p>分數 <strong id="score">0</strong></p>
-        <p>最佳 <strong id="best">0</strong></p>
-      </div>
-      <p id="status" class="status">滑動合併相同數字。</p>
-      <div id="grid" class="grid"></div>
-      <div class="pad" aria-hidden="true">
-        <button type="button" data-dir="up">上</button>
-        <button type="button" data-dir="left">左</button>
-        <button type="button" data-dir="down">下</button>
-        <button type="button" data-dir="right">右</button>
-      </div>
-    </main>
+      <aside class="wing wing-right" aria-hidden="true">
+        <p class="wing-kicker">目標</p>
+        <p class="goal-mark">2048</p>
+        <div class="demo">
+          <span class="mini v2">2</span>
+          <span class="mini v2">2</span>
+          <span class="demo-arrow">→</span>
+          <span class="mini v4">4</span>
+        </div>
+        <ul class="rules">
+          <li>一次滑動整排</li>
+          <li>相同數字碰在一起</li>
+          <li>分數加上新的數字</li>
+          <li>達成之後還能繼續</li>
+        </ul>
+      </aside>
+    </div>
     <script type="module" src="./main.js"></script>
   </body>
 </html>
