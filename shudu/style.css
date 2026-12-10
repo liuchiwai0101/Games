@@ -501,18 +501,19 @@ h1 {
 }
 
 .chop {
-  width: 72px;
-  height: 72px;
+  width: 96px;
+  height: 96px;
   margin: 0 auto 2px;
+  transform: rotate(-12deg);
 }
 
 .chop svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.veil.win .chop { animation: stamp 0.55s cubic-bezier(0.15, 1.45, 0.3, 1) both; }
+.veil.win .chop { animation: stamp 0.55s cubic-bezier(0.15, 1.5, 0.3, 1) both; }
 
 @keyframes stamp {
-  0% { transform: rotate(-18deg) scale(1.65); opacity: 0; }
-  62% { transform: rotate(-6deg) scale(0.92); opacity: 1; }
-  100% { transform: rotate(-8deg) scale(1); opacity: 1; }
+  0% { transform: rotate(-26deg) scale(1.7); opacity: 0; }
+  62% { transform: rotate(-8deg) scale(0.9); opacity: 1; }
+  100% { transform: rotate(-12deg) scale(1); opacity: 1; }
 }
 
 .kicker {
@@ -760,7 +761,7 @@ h1 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .glow, .cta, .card.in, .marquee i, .veil.win .chop, .cell .value.pop,
+  .glow, .cta, .card.in, .marquee i, .veil.win .chop, .chop, .cell .value.pop,
   .cell.shake, .cell.unit, .grid.solved .cell .value, .spark, .meter i,
   .ghost, .textbtn, .tools button, .diffs button, .pad button, #misses.pop {
     animation: none;
