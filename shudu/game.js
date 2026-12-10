@@ -87,6 +87,40 @@ export function generate(rng = Math.random, holes = 36) {
   return board;
 }
 
+export function solve(puzzle) {
+  const board = puzzle.map((row) => row.slice());
+  return fill(board, () => 0) ? board : null;
+}
+
+export function craft(rng = Math.random, holes = 36) {
+  const board = Array.from({ length: 9 }, () => Array(9).fill(0));
+  fill(board, rng);
+  const solution = board.map((row) => row.slice());
+  const pairs = [];
+  const seen = new Set();
+  for (let index = 0; index < 81; index += 1) {
+    const mate = 80 - index;
+    if (seen.has(index)) continue;
+    seen.add(index);
+    seen.add(mate);
+    pairs.push(index === mate ? [index] : [index, mate]);
+  }
+  let removed = 0;
+  for (const pair of shuffle(pairs, rng)) {
+    if (removed >= holes) break;
+    if (removed + pair.length > holes) continue;
+    const saved = pair.map((index) => {
+      const y = Math.floor(index / 9);
+      const x = index % 9;
+      return [y, x, board[y][x]];
+    });
+    for (const [y, x] of saved) board[y][x] = 0;
+    if (countSolutions(board, 2) === 1) removed += pair.length;
+    else for (const [y, x, value] of saved) board[y][x] = value;
+  }
+  return { puzzle: board, solution };
+}
+
 export function conflicts(board) {
   const bad = Array.from({ length: 9 }, () => Array(9).fill(false));
   for (let y = 0; y < 9; y += 1) {
