@@ -4,27 +4,115 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>接龍</title>
-    <meta name="description" content="接龍。紅黑相間往下接，A 到 K 收到花色堆。" />
+    <meta name="description" content="接龍。紅黑相間往下接，從 A 收到 K。" />
+    <meta name="theme-color" content="#08110e" />
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Outfit:wght@500;700;800&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="../play.css" />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <header class="top">
-      <a class="ghost" href="../">遊戲</a>
-      <div class="brand">
-        <p class="eyebrow">解謎</p>
-        <h1>接龍</h1>
+    <div class="salon">
+      <aside class="wing wing-left" aria-hidden="true">
+        <div class="panel">
+          <p class="vtitle">接龍</p>
+          <div class="ruleline"></div>
+          <p class="suitrow"><span>♠</span><span class="red">♥</span><span class="red">♦</span><span>♣</span></p>
+          <p class="panel-copy">紅黑相間<br />由大接小</p>
+        </div>
+      </aside>
+      <div class="app">
+        <header class="top">
+          <a class="ghost" href="../">遊戲</a>
+          <div class="brand">
+            <p class="eyebrow">紙牌</p>
+            <h1>接龍</h1>
+          </div>
+          <div class="actions">
+            <button type="button" id="undo" class="textbtn" disabled>撤銷</button>
+            <button type="button" id="hint" class="textbtn" disabled>提示</button>
+            <button type="button" id="mute" class="textbtn" aria-pressed="false" aria-label="關閉聲音">聲音</button>
+            <button type="button" id="reset" class="textbtn">重開</button>
+          </div>
+        </header>
+
+        <section class="hud" aria-label="牌局">
+          <div class="chip" id="scoreStat">
+            <span>分數</span>
+            <strong id="score">0</strong>
+          </div>
+          <div class="chip">
+            <span>時間</span>
+            <strong id="time">0:00</strong>
+          </div>
+          <div class="chip">
+            <span>步數</span>
+            <strong id="moves">0</strong>
+          </div>
+          <div class="chip">
+            <span>牌堆</span>
+            <strong id="stockCount">—</strong>
+          </div>
+        </section>
+
+        <main class="stage">
+          <div class="rail">
+            <span class="screw a" aria-hidden="true"></span>
+            <span class="screw b" aria-hidden="true"></span>
+            <span class="screw c" aria-hidden="true"></span>
+            <span class="screw d" aria-hidden="true"></span>
+            <div class="fit">
+              <div class="felt" id="felt">
+                <div class="board" id="board"></div>
+                <canvas id="fx" class="fx" aria-hidden="true"></canvas>
+                <p id="banner" class="banner" hidden>收到</p>
+                <div id="veil" class="veil">
+                  <div class="sheet">
+                    <p class="sheet-suits" aria-hidden="true"><span>♠</span><span class="red">♥</span><span class="red">♦</span><span>♣</span></p>
+                    <div id="seal" class="chop" hidden>
+                      <svg viewBox="0 0 120 120" aria-hidden="true">
+                        <defs>
+                          <filter id="ink" x="-20%" y="-20%" width="140%" height="140%">
+                            <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="7" result="noise" />
+                            <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.6" />
+                          </filter>
+                        </defs>
+                        <g filter="url(#ink)">
+                          <circle cx="60" cy="60" r="54" fill="none" stroke="#b4231c" stroke-width="3.4" />
+                          <circle cx="60" cy="60" r="44" fill="none" stroke="#b4231c" stroke-width="1.5" />
+                          <text x="60" y="76" text-anchor="middle" fill="#b4231c" font-family="ZCOOL XiaoWei, serif" font-size="48">成</text>
+                        </g>
+                      </svg>
+                    </div>
+                    <p id="kicker" class="kicker">開局</p>
+                    <h2 id="veilTitle">接龍</h2>
+                    <p id="resultScore" class="result-score" hidden><span>分數</span><strong>0</strong></p>
+                    <p id="veilCopy">紅黑相間，由 K 接到 A。花色堆從 A 收到 K，四門收滿就過關。</p>
+                    <p id="bestLine" class="best">最佳 0</p>
+                    <button type="button" id="deal" class="cta">發牌</button>
+                    <p id="veilHint" class="hint">拖動接牌，雙擊收到花色堆</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <p id="status" class="status">點發牌，鋪開這一局。</p>
+        <p class="keys">拖動接牌　雙擊收牌　空白鍵翻牌　U 撤銷　H 提示　M 靜音　R 重開</p>
+        <p id="live" class="sr" aria-live="polite">開局。紅黑相間，由 K 接到 A，花色堆從 A 收到 K。</p>
       </div>
-      <button type="button" id="reset" class="textbtn">重開</button>
-    </header>
-    <main class="stage">
-      <p id="status" class="status">點牌牌堆翻一張。紅黑相間，由大接到小。</p>
-      <div id="table" class="table"></div>
-    </main>
+      <aside class="wing wing-right" aria-hidden="true">
+        <div class="panel">
+          <p class="dragon">龍</p>
+          <div class="ruleline"></div>
+          <p class="panel-copy">從 A 收到 K<br />四門收滿</p>
+          <p class="vtitle small">紙牌</p>
+        </div>
+      </aside>
+    </div>
     <script type="module" src="./main.js"></script>
   </body>
 </html>
