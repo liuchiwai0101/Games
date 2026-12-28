@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>泡泡龍</title>
+    <meta name="description" content="龍宮裡的泡泡龍。瞄準射出彩泡，三顆同色就破，別讓彩泡碰到紅線。" />
+    <meta name="theme-color" content="#06141e" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Outfit:wght@500;700;800&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../play.css" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="palace">
+      <aside class="wing wing-left" aria-hidden="true">
+        <svg class="scroll" viewBox="0 0 360 980" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="deepL" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#12384c" />
+              <stop offset="1" stop-color="#06141e" />
+            </linearGradient>
+            <filter id="chopL" x="-30%" y="-30%" width="160%" height="160%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="noise" />
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.5" />
+            </filter>
+          </defs>
+          <rect width="360" height="980" fill="url(#deepL)" />
+          <g fill="#8fd4ea" opacity="0.18">
+            <circle cx="70" cy="180" r="18" />
+            <circle cx="118" cy="214" r="12" />
+            <circle cx="86" cy="250" r="9" />
+            <circle cx="250" cy="620" r="22" />
+            <circle cx="292" cy="658" r="13" />
+          </g>
+          <path d="M40 860 C 90 760, 70 640, 130 560 C 190 480, 150 390, 210 300" fill="none" stroke="#d4543a" stroke-width="16" stroke-linecap="round" opacity="0.55" />
+          <circle cx="214" cy="292" r="16" fill="#f0b429" />
+          <text x="286" y="180" fill="#e8f7ff" font-family="ZCOOL XiaoWei, serif" font-size="40" letter-spacing="8" writing-mode="vertical-rl">龍宮</text>
+          <text x="248" y="430" fill="#b7cdd8" font-family="Noto Sans TC, sans-serif" font-size="16" letter-spacing="6" writing-mode="vertical-rl">三顆同色就破</text>
+          <g transform="translate(106 836) rotate(-12)" filter="url(#chopL)">
+            <circle r="32" fill="none" stroke="#b4231c" stroke-width="2.6" />
+            <circle r="26" fill="none" stroke="#b4231c" stroke-width="1.15" />
+            <text y="9" text-anchor="middle" fill="#b4231c" font-family="ZCOOL XiaoWei, serif" font-size="26">泡</text>
+          </g>
+        </svg>
+      </aside>
+
+      <div class="app">
+        <header class="top">
+          <a class="ghost" href="../">遊戲</a>
+          <div class="brand">
+            <p class="eyebrow">龍宮</p>
+            <h1>泡泡龍</h1>
+          </div>
+          <div class="actions">
+            <button type="button" id="pause" class="textbtn" disabled>暫停</button>
+            <button type="button" id="mute" class="textbtn" aria-pressed="false" aria-label="關閉聲音">聲音</button>
+            <button type="button" id="reset" class="textbtn">重開</button>
+          </div>
+        </header>
+
+        <section class="hud" aria-label="戰況">
+          <div class="chip pop" id="scoreChip"><span>分數</span><strong id="score">0</strong></div>
+          <div class="chip"><span>最佳</span><strong id="best">0</strong></div>
+          <div class="chip"><span>關</span><strong id="level">1</strong></div>
+          <div class="chip"><span>壓頂</span><strong id="drop">8</strong></div>
+          <div class="chip"><span>剩餘</span><strong id="left">0</strong></div>
+        </section>
+
+        <main class="stage">
+          <div class="bezel">
+            <div class="frame">
+              <canvas id="board" width="400" height="640" tabindex="0" aria-label="泡泡龍盤面"></canvas>
+              <p id="banner" class="banner" hidden>破了</p>
+              <div id="veil" class="veil">
+                <div id="card" class="card">
+                  <div class="marquee" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                  <div id="seal" class="chop" hidden>
+                    <svg viewBox="0 0 120 120" aria-hidden="true">
+                      <defs>
+                        <filter id="sealInk" x="-20%" y="-20%" width="140%" height="140%">
+                          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="noise" />
+                          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.7" />
+                        </filter>
+                      </defs>
+                      <g filter="url(#sealInk)">
+                        <circle cx="60" cy="60" r="54" fill="none" stroke="#b4231c" stroke-width="3.4" />
+                        <circle cx="60" cy="60" r="44" fill="none" stroke="#b4231c" stroke-width="1.5" />
+                        <text id="sealText" x="60" y="76" text-anchor="middle" fill="#b4231c" font-family="ZCOOL XiaoWei, serif" font-size="48">終</text>
+                      </g>
+                    </svg>
+                  </div>
+                  <p id="kicker" class="kicker">龍宮</p>
+                  <h2 id="veilTitle">泡泡龍</h2>
+                  <p id="resultScore" class="result-score" hidden><span>分數</span><strong>0</strong></p>
+                  <p id="veilCopy">瞄準射出彩泡。三顆同色就破，沒黏住的會掉下來。頂棚會往下壓，彩泡碰到紅線就結束。</p>
+                  <p id="bestLine" class="best">最佳 0</p>
+                  <button type="button" id="serve" class="cta">開局</button>
+                  <p id="veilHint" class="hint">移動瞄準，點一下或空白鍵射出</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <div class="toolbar">
+          <button type="button" id="swap" class="textbtn" disabled>換下一顆</button>
+        </div>
+        <p id="status" class="status">按開局開始</p>
+        <p class="keys">移動瞄準　空白鍵射出　C 或 Shift 換泡　P 暫停　M 靜音　R 重開</p>
+        <p id="live" class="sr" aria-live="polite">開局前。瞄準射出，三顆同色就破。</p>
+      </div>
+
+      <aside class="wing wing-right" aria-hidden="true">
+        <svg class="scroll" viewBox="0 0 360 980" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="deepR" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#102e40" />
+              <stop offset="1" stop-color="#06141e" />
+            </linearGradient>
+            <filter id="chopR" x="-30%" y="-30%" width="160%" height="160%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="noise" />
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.5" />
+            </filter>
+          </defs>
+          <rect width="360" height="980" fill="url(#deepR)" />
+          <g>
+            <circle cx="180" cy="250" r="34" fill="#e23d4a" />
+            <circle cx="180" cy="250" r="34" fill="none" stroke="#ffd0d4" stroke-opacity="0.4" />
+            <circle cx="168" cy="238" r="8" fill="#fff" opacity="0.55" />
+          </g>
+          <g>
+            <circle cx="128" cy="310" r="28" fill="#f0b429" />
+            <circle cx="232" cy="318" r="28" fill="#2fbf78" />
+            <circle cx="180" cy="368" r="28" fill="#3aa0e8" />
+          </g>
+          <text x="70" y="150" fill="#e8f7ff" font-family="ZCOOL XiaoWei, serif" font-size="36" letter-spacing="8" writing-mode="vertical-rl">頂棚會下壓</text>
+          <text x="108" y="520" fill="#b7cdd8" font-family="Noto Sans TC, sans-serif" font-size="16" letter-spacing="6" writing-mode="vertical-rl">別碰到紅線</text>
+          <g transform="translate(278 848) rotate(-12)" filter="url(#chopR)">
+            <circle r="32" fill="none" stroke="#b4231c" stroke-width="2.6" />
+            <circle r="26" fill="none" stroke="#b4231c" stroke-width="1.15" />
+            <text y="9" text-anchor="middle" fill="#b4231c" font-family="ZCOOL XiaoWei, serif" font-size="26">龍</text>
+          </g>
+        </svg>
+      </aside>
+    </div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
