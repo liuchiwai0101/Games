@@ -1,6 +1,7 @@
 import {
   LEVELS,
   MOTIFS,
+  boardShape,
   canFlip,
   createGame,
   flip,
@@ -47,7 +48,7 @@ const levelButtons = [...document.querySelectorAll('.level')];
 let pausedFrom = '';
 
 let levelId = 'mid';
-let state = createGame(levelId);
+let state = dealState(levelId);
 let mode = 'ready';
 let score = 0;
 let elapsed = 0;
@@ -73,10 +74,18 @@ function readBest() {
   }
 }
 
+function dealState(id = levelId) {
+  const game = createGame(id);
+  const shape = boardShape(game.level, window.innerWidth, window.innerHeight);
+  game.cols = shape.cols;
+  game.rows = shape.rows;
+  return game;
+}
+
 function writeBest(id, ms) {
   try {
     const raw = readBest();
-    raw[id] = Math.round(ms);
+    raw[id] = Math.floor(ms);
     localStorage.setItem(BEST_KEY, JSON.stringify(raw));
   } catch {
     /* private mode */
@@ -134,7 +143,8 @@ function fitBoard() {
   const stage = document.querySelector('.stage');
   const bezel = document.querySelector('.bezel');
   bezel.style.width = '100%';
-  const availH = stage.clientHeight;
+  const pad = getComputedStyle(stage);
+  const availH = stage.clientHeight - parseFloat(pad.paddingTop) - parseFloat(pad.paddingBottom);
   const availW = stage.clientWidth;
   if (!availH || !availW) return;
   const narrow = window.innerWidth <= 420;
@@ -276,6 +286,7 @@ function showVeil(kind) {
   veil.hidden = false;
   veil.classList.toggle('pause', kind === 'pause');
   veil.classList.toggle('won', kind === 'won');
+  tray.classList.toggle('covered', kind === 'pause');
   seal.hidden = kind !== 'won';
   resultTime.hidden = kind !== 'won';
   resultScore.hidden = kind !== 'won';
@@ -311,6 +322,7 @@ function showVeil(kind) {
 function hideVeil() {
   veil.hidden = true;
   veil.classList.remove('pause', 'won');
+  tray.classList.remove('covered');
 }
 
 async function beginPeek() {
@@ -342,7 +354,7 @@ async function startGame() {
   peekUsed = false;
   lastRecord = false;
   focusIndex = 0;
-  state = createGame(levelId);
+  state = dealState(levelId);
   hideVeil();
   mode = 'deal';
   lock = true;
@@ -451,6 +463,7 @@ async function resolveTurn(result) {
     }
     lock = false;
     syncTiles();
+    setStatus('翻開兩張牌。相同的留下。');
     return;
   }
   play('miss');
@@ -465,6 +478,7 @@ async function resolveTurn(result) {
   state = hideOpen(state);
   lock = false;
   syncTiles();
+  setStatus('翻開兩張牌。相同的留下。');
 }
 
 function tryFlip(index) {
@@ -503,6 +517,7 @@ async function useHint() {
   });
   lock = false;
   syncTiles();
+  setStatus('翻開兩張牌。相同的留下。');
 }
 
 async function usePeek() {
@@ -583,7 +598,7 @@ levelButtons.forEach((button) => {
     stopClock();
     mode = 'ready';
     lock = true;
-    state = createGame(levelId);
+    state = dealState(levelId);
     score = 0;
     elapsed = 0;
     paintGrid(false);
@@ -616,7 +631,7 @@ resetBtn.addEventListener('click', () => {
   lock = true;
   score = 0;
   elapsed = 0;
-  state = createGame(levelId);
+  state = dealState(levelId);
   paintGrid(false);
   paintHud();
   showVeil('ready');
@@ -663,7 +678,16 @@ window.addEventListener('keydown', (event) => {
   }
 });
 
-window.addEventListener('resize', fitBoard);
+window.addEventListener('resize', () => {
+  const shape = boardShape(levelId, window.innerWidth, window.innerHeight);
+  if (state.cols !== shape.cols || state.rows !== shape.rows) {
+    state = { ...state, cols: shape.cols, rows: shape.rows };
+    paintGrid(false);
+    syncTiles();
+    return;
+  }
+  fitBoard();
+});
 
 paintMute();
 paintLevels();

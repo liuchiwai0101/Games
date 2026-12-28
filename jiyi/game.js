@@ -19,6 +19,15 @@ export const LEVELS = {
   hard: { id: 'hard', name: '高級', cols: 6, rows: 4, pairs: 12, peek: 3200 },
 };
 
+export function boardShape(levelId, width = 1280, height = 800) {
+  const level = LEVELS[levelId] || LEVELS.mid;
+  if (width <= 420 && height >= 740) {
+    if (level.id === 'easy') return { cols: 3, rows: 4 };
+    if (level.id === 'hard') return { cols: 4, rows: 6 };
+  }
+  return { cols: level.cols, rows: level.rows };
+}
+
 function shuffle(list, rng) {
   const copy = list.slice();
   for (let i = copy.length - 1; i > 0; i -= 1) {
