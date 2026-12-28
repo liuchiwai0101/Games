@@ -1,16 +1,17 @@
 export const WIDTH = 400;
 export const HEIGHT = 640;
-export const RADIUS = 18;
+export const RADIUS = 25;
 export const DIAMETER = RADIUS * 2;
 export const ROW_H = RADIUS * Math.sqrt(3);
 export const EVEN_COLS = 8;
 export const ODD_COLS = 7;
-export const MAX_ROWS = 16;
+export const MAX_ROWS = 14;
 export const DROP_EVERY = 8;
-export const CEILING_Y = 36;
-export const DANGER_Y = 520;
-export const SHOOTER = { x: WIDTH / 2, y: 592 };
-export const SHOT_SPEED = 620;
+export const CEILING_Y = 40;
+export const DANGER_Y = 528;
+export const SHOOTER = { x: WIDTH / 2, y: 574 };
+export const SHOT_SPEED = 680;
+export const NEXT_BUBBLE = { x: WIDTH - 42, y: HEIGHT - 36 };
 
 export const PALETTE = [
   { id: 1, name: '朱', fill: '#e23d4a', deep: '#8d1424', glow: '#ffb0b6' },
@@ -206,10 +207,13 @@ export function swapBubbles(game) {
 
 function nearestEmpty(game, x, y, hit) {
   const candidates = [];
+  const seen = new Set();
   const consider = (row, col) => {
     if (row < 0 || row >= MAX_ROWS) return;
     if (col < 0 || col >= colsIn(row, game.topWide)) return;
-    if (occupied(game, row, col)) return;
+    const id = key(row, col);
+    if (seen.has(id) || occupied(game, row, col)) return;
+    seen.add(id);
     const center = cellCenter(row, col, game.topWide, game.ceilingY);
     const dist = Math.hypot(center.x - x, center.y - y);
     candidates.push({ row, col, dist, center });
@@ -228,12 +232,20 @@ function nearestEmpty(game, x, y, hit) {
     for (let col = 0; col < colsIn(row, game.topWide); col += 1) consider(row, col);
   }
 
-  candidates.sort((a, b) => a.dist - b.dist);
-  const attached = candidates.find((spot) => {
+  const attachedOf = (list) => list.find((spot) => {
     if (spot.row === 0) return true;
     return neighbors(spot.row, spot.col, game.topWide).some(([nr, nc]) => occupied(game, nr, nc));
   });
-  return attached || candidates[0] || null;
+
+  candidates.sort((a, b) => a.dist - b.dist);
+  const nearby = attachedOf(candidates);
+  if (nearby) return nearby;
+
+  for (let row = 0; row < MAX_ROWS; row += 1) {
+    for (let col = 0; col < colsIn(row, game.topWide); col += 1) consider(row, col);
+  }
+  candidates.sort((a, b) => a.dist - b.dist);
+  return attachedOf(candidates) || candidates[0] || null;
 }
 
 export function findHit(game, x, y) {
@@ -259,7 +271,7 @@ export function attachShot(game, x, y) {
   const hit = findHit(game, x, y);
   const spot = nearestEmpty(game, x, y, hit);
   if (!spot) {
-    return { game: { ...game, lost: true }, popped: [], fallen: [], landed: null, matched: false };
+    return { game, popped: [], fallen: [], landed: null, matched: false };
   }
 
   const grid = cloneGrid(game.grid);

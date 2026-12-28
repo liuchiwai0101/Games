@@ -12,6 +12,7 @@ import {
   launchShot,
   lowestBottom,
   previewPath,
+  ROW_H,
   shouldDrop,
   stepFlight,
   swapBubbles,
@@ -99,6 +100,7 @@ function showBanner(text, hot = false) {
 function syncMute() {
   const muted = isMuted();
   muteBtn.classList.toggle('is-muted', muted);
+  muteBtn.textContent = muted ? '靜音' : '聲音';
   muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
   muteBtn.setAttribute('aria-label', muted ? '開啟聲音' : '關閉聲音');
 }
@@ -162,7 +164,7 @@ function veilState() {
   } else if (mode === 'lost') {
     kicker.textContent = '壓到底';
     veilTitle.textContent = '這一盤終了';
-    veilCopy.textContent = '彩泡碰到了底線。';
+    veilCopy.textContent = '彩泡碰到了紅線。';
     serveBtn.textContent = '再來一局';
     veilHint.textContent = '空白鍵再來';
     sealText.textContent = '終';
@@ -223,7 +225,7 @@ function finishLost() {
   play('lose');
   hud();
   veilState();
-  statusEl.textContent = record ? '新紀錄。彩泡碰到了底線。' : '彩泡碰到了底線。';
+  statusEl.textContent = record ? '新紀錄。彩泡碰到了紅線。' : '彩泡碰到了紅線。';
 }
 
 function finishWon() {
@@ -312,6 +314,7 @@ function shoot() {
   unlock();
   shot = launchShot(angle, game.current);
   play('shoot');
+  hud();
 }
 
 function swap() {
@@ -374,14 +377,19 @@ function frame(now) {
     if (flightStuck(game, shot) || shot.y < CEILING_Y) {
       const result = attachShot(game, shot.x, shot.y);
       shot = null;
-      resolveShot(result);
+      if (!result.landed && !result.game.lost && !result.game.won) {
+        mode = 'play';
+        hud();
+      } else {
+        resolveShot(result);
+      }
     }
   } else if (mode === 'resolve') {
     resolveWait -= dt;
     if (resolveWait <= 0 && falling.length === 0 && popping.length === 0) afterResolve();
   } else if (mode === 'drop') {
     dropAnim = Math.min(1, dropAnim + dt / (reduce ? 1 : 280));
-    ceilingY = CEILING_Y + dropAnim * 31.176;
+    ceilingY = CEILING_Y + dropAnim * ROW_H;
     if (dropAnim >= 1) commitDrop();
   }
 
@@ -395,7 +403,7 @@ function frame(now) {
     reduce,
     dpr,
     shake,
-    ceilingY: mode === 'drop' ? CEILING_Y + dropAnim * 31.176 : ceilingY,
+    ceilingY: mode === 'drop' ? CEILING_Y + dropAnim * ROW_H : ceilingY,
     shot,
     preview,
     angle,
@@ -476,7 +484,7 @@ canvas.addEventListener('pointerdown', (event) => {
   }
   if (mode === 'pause') return;
   if (mode !== 'play') return;
-  if (point.x > WIDTH - 70 && point.y > HEIGHT - 70) {
+  if (point.x > WIDTH - 88 && point.y > HEIGHT - 78) {
     swap();
     return;
   }
@@ -490,7 +498,7 @@ canvas.addEventListener('pointerup', (event) => {
   }
   if (mode !== 'play') return;
   const point = canvasPoint(event);
-  if (point.x > WIDTH - 70 && point.y > HEIGHT - 70) return;
+  if (point.x > WIDTH - 88 && point.y > HEIGHT - 78) return;
   aimAt(point);
   shoot();
 });
