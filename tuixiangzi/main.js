@@ -3,6 +3,7 @@ import {
   boxAt,
   cloneState,
   cornerDeadlock,
+  isWall,
   key,
   loadLevel,
   onGoal,
@@ -111,6 +112,26 @@ function bestMap() {
 function clearSet() {
   const data = readJson(CLEAR_KEY, []);
   return new Set(Array.isArray(data) ? data : []);
+}
+
+function layoutBoard() {
+  const frame = board.parentElement;
+  const avail = Math.max(0, frame?.clientWidth || 0);
+  if (!avail || !state) return;
+  const ratio = state.width / state.height;
+  const maxH = Math.min(window.innerHeight * 0.68, 520);
+  let width = Math.min(avail, maxH * ratio);
+  let height = (width * state.height) / state.width;
+  const overlayOpen = !veil.hidden;
+  const minH = Math.min(Math.max(268, window.innerHeight * 0.4), 332);
+  if (overlayOpen && height < minH) height = minH;
+  const capH = Math.min(window.innerHeight * 0.62, 560);
+  if (height > capH) {
+    height = capH;
+    width = Math.min(avail, height * ratio);
+  }
+  board.style.width = `${Math.round(width)}px`;
+  board.style.height = `${Math.round(height)}px`;
 }
 
 function metrics() {
@@ -315,6 +336,9 @@ function sync() {
 
 function hideVeil() {
   veil.hidden = true;
+  layoutBoard();
+  sizeCanvas();
+  buildBoard();
 }
 
 function showVeil(kind) {
@@ -340,13 +364,16 @@ function showVeil(kind) {
     veilCopy.textContent = '把木箱推到金印上。只能推，不能拉。';
     bestLine.textContent = best ? `本關最佳 ${best} 步` : `${state.name} · 尚未入庫`;
     goBtn.textContent = '開局';
-    veilHint.textContent = '方向鍵、滑動，或點地板走路';
+    veilHint.textContent = '方向鍵、滑動，或點地板走路。點相鄰木箱推動';
   }
   const card = veil.querySelector('.card');
   card.classList.remove('in');
   void card.offsetWidth;
   card.classList.add('in');
   goBtn.focus({ preventScroll: true });
+  layoutBoard();
+  sizeCanvas();
+  buildBoard();
   sync();
 }
 
@@ -355,7 +382,9 @@ function reject(dx, dy) {
   if (now - rejectAt < 220) return;
   rejectAt = now;
   play('block');
-  say('這一步推不過去', 700);
+  const nx = state.player.x + dx;
+  const ny = state.player.y + dy;
+  say(isWall(state, nx, ny) ? '前面是牆' : '這一步推不過去', 700);
   bezel.classList.remove('shake');
   void bezel.offsetWidth;
   if (!REDUCE) bezel.classList.add('shake');
@@ -474,6 +503,7 @@ function startLevel(index, intoPlay) {
   board.classList.remove('flash');
   bezel.classList.remove('shake');
   for (const button of padButtons) button.classList.remove('held');
+  layoutBoard();
   buildBoard();
   if (intoPlay) {
     mode = 'play';
@@ -547,10 +577,9 @@ function clickCell(x, y) {
     }
     if (best) {
       walkQueue = best.path.slice();
-      walkQueue.push([best.px, best.py]);
       const step = walkQueue.shift();
       if (step) commit(step[0], step[1], true);
-      else sync();
+      else say('走到箱子旁邊，再推向空位', 900);
       return;
     }
     say('走不到這只箱子旁邊', 800);
@@ -723,6 +752,7 @@ window.addEventListener('blur', () => {
 });
 
 new ResizeObserver(() => {
+  layoutBoard();
   sizeCanvas();
   if (!state) return;
   metrics();
@@ -737,12 +767,14 @@ new ResizeObserver(() => {
     place(el, x, y, 0);
   });
   paintPieces(false);
-}).observe(board);
+}).observe(board.parentElement);
 
 renderMute();
 startLevel(0, false);
+layoutBoard();
 sizeCanvas();
 requestAnimationFrame(() => {
+  layoutBoard();
   sizeCanvas();
   buildBoard();
   frame(performance.now());
