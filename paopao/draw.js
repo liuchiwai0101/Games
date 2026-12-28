@@ -2,6 +2,7 @@ import {
   CEILING_Y,
   DANGER_Y,
   HEIGHT,
+  NEXT_BUBBLE,
   RADIUS,
   SHOOTER,
   WIDTH,
@@ -112,99 +113,132 @@ function drawCeiling(ctx, ceilingY, pulse) {
 function drawDanger(ctx, heat) {
   ctx.save();
   ctx.setLineDash([8, 7]);
-  ctx.strokeStyle = heat > 0.45 ? `rgba(255, 96, 88, ${0.45 + heat * 0.5})` : 'rgba(232, 196, 122, 0.45)';
-  ctx.lineWidth = heat > 0.45 ? 2.4 : 1.6;
+  ctx.strokeStyle = heat > 0.45 ? `rgba(255, 86, 78, ${0.78 + heat * 0.22})` : 'rgba(232, 72, 68, 0.82)';
+  ctx.lineWidth = heat > 0.45 ? 2.8 : 2.2;
   ctx.beginPath();
   ctx.moveTo(10, DANGER_Y);
   ctx.lineTo(WIDTH - 10, DANGER_Y);
   ctx.stroke();
   ctx.setLineDash([]);
-  ctx.font = '700 11px "Noto Sans TC", sans-serif';
-  ctx.fillStyle = heat > 0.45 ? '#ffb4ac' : 'rgba(232, 210, 160, 0.7)';
-  ctx.fillText('底線', 12, DANGER_Y - 6);
+  ctx.font = '700 12px "Noto Sans TC", sans-serif';
+  ctx.fillStyle = heat > 0.45 ? '#ffd0ca' : 'rgba(255, 168, 160, 0.92)';
+  ctx.fillText('紅線', 12, DANGER_Y - 6);
   ctx.restore();
 }
 
 function drawDragon(ctx, angle, time, reduce) {
-  const bob = reduce ? 0 : Math.sin(time / 280) * 1.6;
+  const bob = reduce ? 0 : Math.sin(time / 280) * 1.4;
   ctx.save();
-  ctx.translate(SHOOTER.x, SHOOTER.y + 20 + bob);
+  ctx.translate(SHOOTER.x, SHOOTER.y + 22 + bob);
 
-  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.fillStyle = 'rgba(0,0,0,0.32)';
   ctx.beginPath();
-  ctx.ellipse(0, 24, 50, 11, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 28, 46, 10, 0, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.save();
   ctx.rotate(angle + Math.PI / 2);
-  const body = ctx.createLinearGradient(0, -36, 0, 28);
-  body.addColorStop(0, '#ffe3a0');
-  body.addColorStop(0.28, '#e25a3c');
-  body.addColorStop(1, '#7a1c22');
+
+  ctx.fillStyle = '#8d1d24';
+  ctx.beginPath();
+  ctx.moveTo(-10, 18);
+  ctx.quadraticCurveTo(-28, 26, -22, 40);
+  ctx.quadraticCurveTo(-8, 34, -4, 22);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(10, 18);
+  ctx.quadraticCurveTo(30, 28, 20, 42);
+  ctx.quadraticCurveTo(8, 34, 4, 22);
+  ctx.closePath();
+  ctx.fill();
+
+  const body = ctx.createLinearGradient(0, -42, 0, 30);
+  body.addColorStop(0, '#ffe7a8');
+  body.addColorStop(0.22, '#ef6a3c');
+  body.addColorStop(0.7, '#c4332c');
+  body.addColorStop(1, '#6e161c');
   ctx.fillStyle = body;
   ctx.beginPath();
-  ctx.moveTo(0, -38);
-  ctx.bezierCurveTo(18, -30, 24, -8, 20, 10);
-  ctx.bezierCurveTo(16, 28, 8, 32, 0, 32);
-  ctx.bezierCurveTo(-8, 32, -16, 28, -20, 10);
-  ctx.bezierCurveTo(-24, -8, -18, -30, 0, -38);
+  ctx.moveTo(0, -44);
+  ctx.bezierCurveTo(16, -40, 26, -22, 24, -4);
+  ctx.bezierCurveTo(26, 16, 18, 30, 0, 32);
+  ctx.bezierCurveTo(-18, 30, -26, 16, -24, -4);
+  ctx.bezierCurveTo(-26, -22, -16, -40, 0, -44);
+  ctx.fill();
+
+  ctx.fillStyle = '#f3d48a';
+  ctx.beginPath();
+  ctx.ellipse(0, 8, 11, 16, 0, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.fillStyle = '#f6e2b0';
   ctx.beginPath();
-  ctx.moveTo(-7, -32);
-  ctx.lineTo(-18, -52);
-  ctx.lineTo(-1, -36);
+  ctx.moveTo(-8, -34);
+  ctx.lineTo(-18, -48);
+  ctx.lineTo(-2, -38);
   ctx.closePath();
   ctx.fill();
   ctx.beginPath();
-  ctx.moveTo(7, -32);
-  ctx.lineTo(18, -52);
-  ctx.lineTo(1, -36);
+  ctx.moveTo(8, -34);
+  ctx.lineTo(18, -48);
+  ctx.lineTo(2, -38);
   ctx.closePath();
   ctx.fill();
 
   ctx.fillStyle = '#c43a2c';
   ctx.beginPath();
-  ctx.moveTo(-5, -30);
-  ctx.lineTo(-12, -44);
-  ctx.lineTo(-1, -34);
+  ctx.moveTo(-6, -32);
+  ctx.lineTo(-12, -42);
+  ctx.lineTo(-1, -36);
+  ctx.closePath();
   ctx.fill();
   ctx.beginPath();
-  ctx.moveTo(5, -30);
-  ctx.lineTo(12, -44);
-  ctx.lineTo(1, -34);
+  ctx.moveTo(6, -32);
+  ctx.lineTo(12, -42);
+  ctx.lineTo(1, -36);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#ef6a3c';
+  ctx.beginPath();
+  ctx.ellipse(0, -46, 9, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#7a1c22';
+  ctx.beginPath();
+  ctx.ellipse(-3.2, -48, 1.5, 1.1, 0, 0, Math.PI * 2);
+  ctx.ellipse(3.2, -48, 1.5, 1.1, 0, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.fillStyle = '#fff8ea';
   ctx.beginPath();
-  ctx.ellipse(-7.2, -16, 4.6, 5.6, 0, 0, Math.PI * 2);
-  ctx.ellipse(7.2, -16, 4.6, 5.6, 0, 0, Math.PI * 2);
+  ctx.ellipse(-8, -22, 5.2, 6.2, 0, 0, Math.PI * 2);
+  ctx.ellipse(8, -22, 5.2, 6.2, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#1a120c';
   ctx.beginPath();
-  ctx.arc(-6.3, -15.2, 2.2, 0, Math.PI * 2);
-  ctx.arc(8.1, -15.2, 2.2, 0, Math.PI * 2);
+  ctx.arc(-7.1, -21.2, 2.4, 0, Math.PI * 2);
+  ctx.arc(8.9, -21.2, 2.4, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#fff';
   ctx.beginPath();
-  ctx.arc(-5.6, -16.1, 0.8, 0, Math.PI * 2);
-  ctx.arc(8.8, -16.1, 0.8, 0, Math.PI * 2);
+  ctx.arc(-6.3, -22.2, 0.9, 0, Math.PI * 2);
+  ctx.arc(9.7, -22.2, 0.9, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.strokeStyle = '#f6e2b0';
-  ctx.lineWidth = 1.7;
+  ctx.lineWidth = 2;
   ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.moveTo(-11, -6);
-  ctx.quadraticCurveTo(-24, -1, -28, 10);
-  ctx.moveTo(11, -6);
-  ctx.quadraticCurveTo(24, -1, 28, 10);
+  ctx.moveTo(-14, -8);
+  ctx.quadraticCurveTo(-30, -2, -34, 12);
+  ctx.moveTo(14, -8);
+  ctx.quadraticCurveTo(30, -2, 34, 12);
   ctx.stroke();
 
   ctx.fillStyle = '#f0b429';
   ctx.beginPath();
-  ctx.ellipse(0, -4, 5, 3.2, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, -8, 6, 3.6, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 
@@ -276,12 +310,12 @@ export function drawFrame(ctx, view) {
   if (!shot) drawBubble(ctx, SHOOTER.x, SHOOTER.y, game.current);
   if (shot) drawBubble(ctx, shot.x, shot.y, shot.color);
 
-  drawBubble(ctx, WIDTH - 36, HEIGHT - 28, game.next, 0.72);
+  drawBubble(ctx, NEXT_BUBBLE.x, NEXT_BUBBLE.y, game.next, 0.7);
 
   ctx.save();
-  ctx.font = '700 11px "Noto Sans TC", sans-serif';
-  ctx.fillStyle = 'rgba(244, 226, 186, 0.8)';
-  ctx.fillText('下一顆', WIDTH - 62, HEIGHT - 50);
+  ctx.font = '700 12px "Noto Sans TC", sans-serif';
+  ctx.fillStyle = 'rgba(244, 226, 186, 0.88)';
+  ctx.fillText('下一顆', NEXT_BUBBLE.x - 28, NEXT_BUBBLE.y - 26);
   ctx.restore();
 
   for (const p of particles) {

@@ -12,7 +12,8 @@
 
 html, body {
   margin: 0;
-  min-height: 100%;
+  height: 100%;
+  max-width: 100%;
   background: #06141e;
   color: var(--ink);
   font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "WenQuanYi Micro Hei", sans-serif;
@@ -20,8 +21,7 @@ html, body {
 }
 
 body {
-  min-height: 100dvh;
-  overflow-x: hidden;
+  overflow: hidden;
   background:
     radial-gradient(ellipse at 50% -12%, rgba(80, 170, 200, 0.28), transparent 46%),
     radial-gradient(ellipse at 80% 110%, rgba(180, 70, 60, 0.12), transparent 42%),
@@ -35,15 +35,17 @@ button {
 }
 
 .palace {
-  min-height: 100dvh;
+  height: 100dvh;
+  max-width: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) min(500px, 100%) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) min(560px, 100%) minmax(0, 1fr);
   align-items: stretch;
 }
 
 .wing {
   position: relative;
-  min-height: 100dvh;
+  min-height: 0;
+  height: 100dvh;
   min-width: 0;
   overflow: hidden;
   background: #08202c;
@@ -72,12 +74,13 @@ button {
 }
 
 .app {
-  min-height: 100dvh;
+  height: 100dvh;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  justify-content: safe center;
-  gap: 10px;
-  padding: max(12px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom));
+  justify-content: flex-start;
+  gap: 8px;
+  padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
   user-select: none;
 }
 
@@ -177,10 +180,13 @@ h1 {
   min-height: 0;
   display: grid;
   place-items: center;
+  container-type: size;
 }
 
 .bezel {
-  width: min(100%, 420px);
+  width: min(100%, 520px, calc((100dvh - 214px) * 400 / 640));
+  max-width: 100%;
+  max-height: 100%;
   padding: 10px;
   border-radius: 24px;
   background:
@@ -191,6 +197,12 @@ h1 {
     0 0 0 7px #06141e,
     inset 0 1px rgba(255, 255, 255, 0.35),
     0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+@supports (width: 1cqi) {
+  .bezel {
+    width: min(100cqi, calc(100cqb * 400 / 640 + 20px), 520px);
+  }
 }
 
 .frame {
@@ -213,7 +225,7 @@ h1 {
 
 .banner {
   position: absolute;
-  top: 12px;
+  top: 52px;
   left: 50%;
   transform: translateX(-50%);
   margin: 0;
@@ -240,19 +252,19 @@ h1 {
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  padding: 8% 14px 0;
-  background: linear-gradient(180deg, rgba(6, 16, 24, 0.84), rgba(6, 16, 24, 0.46) 52%, rgba(6, 16, 24, 0.12));
+  padding: 6% 14px 0;
+  background: linear-gradient(180deg, rgba(6, 16, 24, 0.78), rgba(6, 16, 24, 0.34) 48%, rgba(6, 16, 24, 0.08));
   pointer-events: none;
 }
 
 .veil[hidden] { display: none !important; }
 
 .veil.lost {
-  background: linear-gradient(180deg, rgba(48, 10, 16, 0.84), rgba(12, 10, 12, 0.5) 56%, rgba(12, 10, 12, 0.14));
+  background: linear-gradient(180deg, rgba(48, 10, 16, 0.72), rgba(12, 10, 12, 0.28) 52%, rgba(12, 10, 12, 0.08));
 }
 
 .card {
-  width: min(300px, 100%);
+  width: min(280px, 100%);
   max-height: 100%;
   padding: 12px 16px 14px;
   text-align: center;
@@ -347,6 +359,8 @@ h1 {
   font-size: 14px;
 }
 
+#veilCopy { text-wrap: pretty; }
+
 .result-score { margin: 0 0 6px; }
 .result-score span {
   display: block;
@@ -438,8 +452,8 @@ h1 {
 }
 
 @media (max-width: 420px) {
-  .app { padding-left: 8px; padding-right: 8px; gap: 8px; }
-  h1 { letter-spacing: 0.08em; }
+  .app { padding-left: 10px; padding-right: 10px; gap: 8px; }
+  h1 { letter-spacing: 0.08em; font-size: 28px; }
   .eyebrow { letter-spacing: 0.16em; }
   .textbtn, .ghost { padding: 0 8px; letter-spacing: 0.04em; min-height: 36px; }
   .chip { padding: 4px 6px; }
@@ -458,6 +472,7 @@ h1 {
   h1 { font-size: 26px; }
   .chip { min-height: 34px; }
   .hint { display: none; }
+  .keys { display: none; }
 }
 
 @media (pointer: coarse) {
