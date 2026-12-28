@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>跳棋</title>
+    <meta name="description" content="六角星跳棋。隔子跳、連跳，把十粒彈珠送到對面營。可對電腦，或同機輪流。" />
+    <meta name="theme-color" content="#1a0e0c" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Outfit:wght@500;700;800&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../play.css" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="table">
+      <aside class="margin margin-left" aria-hidden="true">
+        <svg class="scroll" viewBox="0 0 360 980" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <radialGradient id="lacquerL" cx="50%" cy="38%" r="70%">
+              <stop offset="0" stop-color="#6a2a22" />
+              <stop offset="1" stop-color="#1a0c0c" />
+            </radialGradient>
+            <radialGradient id="cinnabarL" cx="34%" cy="30%" r="70%">
+              <stop offset="0" stop-color="#ffb0a4" />
+              <stop offset="0.45" stop-color="#c4332c" />
+              <stop offset="1" stop-color="#4a0c0c" />
+            </radialGradient>
+            <radialGradient id="jadeL" cx="34%" cy="30%" r="70%">
+              <stop offset="0" stop-color="#c8ffe8" />
+              <stop offset="0.45" stop-color="#2aa37e" />
+              <stop offset="1" stop-color="#06382c" />
+            </radialGradient>
+            <filter id="dropL" x="-40%" y="-40%" width="180%" height="180%">
+              <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#000" flood-opacity="0.4" />
+            </filter>
+          </defs>
+          <rect width="360" height="980" fill="url(#lacquerL)" />
+          <g stroke="#d7b56a" stroke-opacity="0.28" fill="none" stroke-width="1.4">
+            <path d="M28 36 H88 M28 36 V96 M332 36 H272 M332 36 V96 M28 944 H88 M28 944 V884 M332 944 H272 M332 944 V884" />
+          </g>
+          <text x="180" y="118" text-anchor="middle" fill="#d7b56a" font-family="Noto Sans TC, sans-serif" font-size="15" letter-spacing="0.42em">六角星枰</text>
+          <g filter="url(#dropL)" transform="translate(180 430)">
+            <polygon points="0,-150 26,-78 104,-78 48,-28 78,52 0,8 -78,52 -48,-28 -104,-78 -26,-78" fill="#3a1614" stroke="#d7b56a" stroke-width="2" />
+            <polygon points="0,150 -26,78 -104,78 -48,28 -78,-52 0,-8 78,-52 48,28 104,78 26,78" fill="#3a1614" stroke="#d7b56a" stroke-width="2" />
+            <circle cx="0" cy="-118" r="16" fill="url(#jadeL)" />
+            <circle cx="-18" cy="-86" r="16" fill="url(#jadeL)" />
+            <circle cx="18" cy="-86" r="16" fill="url(#jadeL)" />
+            <circle cx="0" cy="118" r="16" fill="url(#cinnabarL)" />
+            <circle cx="-18" cy="86" r="16" fill="url(#cinnabarL)" />
+            <circle cx="18" cy="86" r="16" fill="url(#cinnabarL)" />
+          </g>
+          <text x="180" y="680" text-anchor="middle" fill="#f0d2b0" font-family="ZCOOL XiaoWei, serif" font-size="28">隔子而跳</text>
+          <text x="180" y="724" text-anchor="middle" fill="#d7c4a2" font-family="Noto Sans TC, sans-serif" font-size="16" letter-spacing="0.28em">連跳可續</text>
+          <text x="180" y="860" text-anchor="middle" fill="#8fbfa8" font-family="Noto Sans TC, sans-serif" font-size="15" letter-spacing="0.28em">先入對營者勝</text>
+        </svg>
+      </aside>
+
+      <div class="app">
+        <header class="top">
+          <a class="ghost" href="../">遊戲</a>
+          <div class="brand">
+            <p class="eyebrow">對弈</p>
+            <h1>跳棋</h1>
+          </div>
+          <div class="actions">
+            <button type="button" id="undo" class="textbtn">悔棋</button>
+            <button type="button" id="mute" class="textbtn" aria-pressed="false" aria-label="關閉聲音">聲音</button>
+            <button type="button" id="reset" class="textbtn">重開</button>
+          </div>
+        </header>
+
+        <section class="hud" aria-label="對局">
+          <div class="modes" role="group" aria-label="對手">
+            <button type="button" data-mode="ai" class="on" aria-pressed="true">對電腦</button>
+            <button type="button" data-mode="hot" aria-pressed="false">同機</button>
+          </div>
+          <div class="chip" id="redStat">
+            <i class="pip red"></i>
+            <span>朱入營</span>
+            <strong id="redHome">0</strong>
+          </div>
+          <div class="chip turn" id="turnChip">
+            <i id="turnPip" class="pip red"></i>
+            <strong id="turnLabel">朱</strong>
+          </div>
+          <div class="chip" id="jadeStat">
+            <i class="pip jade"></i>
+            <span>翠入營</span>
+            <strong id="jadeHome">0</strong>
+          </div>
+        </section>
+
+        <main class="stage">
+          <div class="bezel">
+            <div class="frame">
+              <canvas id="view" width="760" height="760" tabindex="0" aria-label="六角星跳棋盤，輪到朱珠"></canvas>
+              <p id="banner" class="banner" hidden>新局</p>
+              <p id="thinking" class="thinking" hidden>思考<i></i><i></i><i></i></p>
+              <button type="button" id="settle" class="settle" hidden>落定</button>
+              <div id="veil" class="veil">
+                <div class="card">
+                  <div class="ornament" aria-hidden="true"><i class="pip red"></i><b></b><i class="pip jade"></i></div>
+                  <div id="seal" class="chop" hidden>
+                    <svg viewBox="0 0 120 120" aria-hidden="true">
+                      <defs>
+                        <filter id="tqInk" x="-20%" y="-20%" width="140%" height="140%">
+                          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="5" result="noise" />
+                          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.7" />
+                        </filter>
+                      </defs>
+                      <g filter="url(#tqInk)">
+                        <circle cx="60" cy="60" r="54" fill="none" stroke="#b4231c" stroke-width="3.4" />
+                        <circle cx="60" cy="60" r="44" fill="none" stroke="#b4231c" stroke-width="1.5" />
+                        <text id="sealText" x="60" y="76" text-anchor="middle" fill="#b4231c" font-family="ZCOOL XiaoWei, serif" font-size="48">勝</text>
+                      </g>
+                    </svg>
+                  </div>
+                  <p id="kicker" class="kicker">開局</p>
+                  <h2 id="veilTitle">跳棋</h2>
+                  <p id="resultScore" class="result-score" hidden><span>手數</span><strong>0</strong></p>
+                  <p id="veilCopy">你執朱，電腦執翠。隔子跳、可連跳，十珠先入對營即勝。</p>
+                  <p id="bestLine" class="best">對電腦連勝 0</p>
+                  <button type="button" id="begin" class="cta">入局</button>
+                  <p id="veilHint" class="hint">先點己珠，再點空位或跳點</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <p id="status" class="status">朱先。你執朱，電腦執翠。</p>
+        <p class="keys">點珠再點落點 · 連跳後可落定 · U 悔棋 · M 靜音 · R 重開 · 1 對電腦 · 2 同機</p>
+        <p id="live" class="sr" aria-live="polite">朱先。你執朱，電腦執翠。</p>
+      </div>
+
+      <aside class="margin margin-right" aria-hidden="true">
+        <svg class="scroll" viewBox="0 0 360 980" preserveAspectRatio="xMidYMid slice">
+          <rect width="360" height="980" fill="#1a0c0c" />
+          <circle cx="200" cy="420" r="220" fill="#2a1210" opacity="0.7" />
+          <g stroke="#d7b56a" stroke-opacity="0.28" fill="none" stroke-width="1.4">
+            <path d="M28 36 H88 M28 36 V96 M332 36 H272 M332 36 V96 M28 944 H88 M28 944 V884 M332 944 H272 M332 944 V884" />
+          </g>
+          <text x="180" y="150" text-anchor="middle" fill="#d7b56a" font-family="ZCOOL XiaoWei, serif" font-size="28" letter-spacing="0.28em">彈珠</text>
+          <ellipse cx="150" cy="360" rx="78" ry="18" fill="#050303" opacity="0.45" />
+          <ellipse cx="230" cy="520" rx="78" ry="18" fill="#050303" opacity="0.35" />
+          <g filter="url(#dropL)">
+            <circle cx="150" cy="330" r="72" fill="url(#cinnabarL)" />
+            <ellipse cx="128" cy="304" rx="22" ry="12" fill="#ffffff" opacity="0.38" transform="rotate(-28 128 304)" />
+            <circle cx="230" cy="490" r="72" fill="url(#jadeL)" />
+            <ellipse cx="206" cy="462" rx="22" ry="12" fill="#ffffff" opacity="0.55" transform="rotate(-28 206 462)" />
+          </g>
+          <g>
+            <rect x="78" y="620" width="204" height="150" rx="8" fill="#160c0c" stroke="#d7b56a" stroke-width="1.4" />
+            <text x="180" y="672" text-anchor="middle" fill="#f3efe6" font-family="Noto Sans TC, sans-serif" font-size="22">朱先翠後</text>
+            <text x="180" y="710" text-anchor="middle" fill="#d7b56a" font-family="Noto Sans TC, sans-serif" font-size="18">鄰孔可走一步</text>
+            <text x="180" y="746" text-anchor="middle" fill="#8fbfa8" font-family="Noto Sans TC, sans-serif" font-size="18">十珠入營即勝</text>
+          </g>
+          <text x="180" y="860" text-anchor="middle" fill="#d7c4a2" font-family="Noto Sans TC, sans-serif" font-size="15" letter-spacing="0.42em">可對電腦</text>
+        </svg>
+      </aside>
+    </div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
