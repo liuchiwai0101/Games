@@ -3,8 +3,8 @@ import {
 } from './game.js';
 
 export const VIEW = 720;
-const PAD = 22;
-const GRID = 15;
+const PAD = 18;
+const GRID = 19;
 
 export function metrics() {
   const step = (VIEW - PAD * 2) / GRID;
@@ -19,7 +19,7 @@ export function pointOf(r, c) {
 export function hitPlane(game, x, y) {
   const { step } = metrics();
   let best = -1;
-  let bestD = step * 0.62;
+  let bestD = step * 0.72;
   const seen = [];
   game.active.forEach((side) => {
     game.planes[side].forEach((plane, index) => {
@@ -56,13 +56,13 @@ function drawPlane(ctx, x, y, color, scale, tilt, glow) {
   ctx.translate(x, y);
   ctx.rotate(tilt);
   ctx.scale(scale, scale);
-  ctx.fillStyle = 'rgba(28, 16, 8, 0.28)';
+  ctx.fillStyle = 'rgba(28, 16, 8, 0.22)';
   ctx.beginPath();
   ctx.ellipse(1.2, 8, 12, 4.2, 0, 0, Math.PI * 2);
   ctx.fill();
   if (glow) {
     ctx.shadowColor = '#fff1b8';
-    ctx.shadowBlur = 14;
+    ctx.shadowBlur = 12;
   }
   const body = () => {
     ctx.beginPath();
@@ -109,134 +109,152 @@ function drawPlane(ctx, x, y, color, scale, tilt, glow) {
   ctx.restore();
 }
 
-function circuitPad(ctx, r, c, color, kind) {
-  const { step } = metrics();
-  const p = pointOf(r, c);
-  const radius = kind === 'start' ? step * 0.36 : step * 0.32;
-  ctx.beginPath();
-  ctx.arc(p.x, p.y, radius + 1.6, 0, Math.PI * 2);
-  ctx.fillStyle = '#f4ead4';
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
-  ctx.fillStyle = color.hex;
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(40, 24, 10, 0.28)';
-  ctx.lineWidth = 1.2;
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(p.x, p.y, radius * 0.42, 0, Math.PI * 2);
-  ctx.fillStyle = '#fffaf1';
-  ctx.fill();
-  if (kind === 'start') {
-    ctx.strokeStyle = '#fff4cc';
-    ctx.lineWidth = 2.6;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, radius + 3.2, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.fillStyle = color.deep;
-    ctx.font = `700 ${Math.max(9, step * 0.22)}px "Noto Sans TC", sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('起', p.x, p.y + 0.5);
-    ctx.textBaseline = 'alphabetic';
-  } else if (kind === 'flight') {
-    ctx.strokeStyle = color.deep;
-    ctx.lineWidth = 1.8;
-    ctx.setLineDash([3, 2]);
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, radius + 2.4, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
+function drawMiniPlane(ctx, x, y, color, scale, tilt) {
+  drawPlane(ctx, x, y, color, scale, tilt, false);
 }
 
-function homeTile(ctx, r, c, color, inward) {
+function isTriangleCell(r, c) {
+  return (r === 2 || r === 16) && (c === 2 || c === 16);
+}
+
+function triangleFacing(r, c) {
+  if (r === 2 && c === 2) return Math.PI * 1.25;
+  if (r === 2 && c === 16) return Math.PI * 1.75;
+  if (r === 16 && c === 2) return Math.PI * 0.75;
+  return Math.PI * 0.25;
+}
+
+function triangleColor(r, c) {
+  if (r === 2 && c === 2) return COLORS[3];
+  if (r === 2 && c === 16) return COLORS[1];
+  if (r === 16 && c === 2) return COLORS[0];
+  return COLORS[2];
+}
+
+function drawCircleCell(ctx, r, c, color, start) {
   const { step } = metrics();
   const p = pointOf(r, c);
-  const w = step * 0.7;
-  const h = step * 0.7;
-  roundRect(ctx, p.x - w / 2, p.y - h / 2, w, h, step * 0.16);
+  const radius = step * 0.34;
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
   ctx.fillStyle = color.hex;
   ctx.fill();
   ctx.strokeStyle = color.deep;
   ctx.lineWidth = 1.2;
   ctx.stroke();
-  ctx.save();
-  ctx.translate(p.x, p.y);
-  ctx.rotate(inward);
-  ctx.fillStyle = 'rgba(255,250,241,0.92)';
   ctx.beginPath();
-  ctx.moveTo(step * 0.14, 0);
-  ctx.lineTo(-step * 0.07, step * 0.09);
-  ctx.lineTo(-step * 0.07, -step * 0.09);
-  ctx.closePath();
+  ctx.arc(p.x, p.y, radius * 0.38, 0, Math.PI * 2);
+  ctx.fillStyle = '#fff';
   ctx.fill();
-  ctx.restore();
+  if (start) {
+    ctx.strokeStyle = color.deep;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, radius + 2.4, 0, Math.PI * 2);
+    ctx.stroke();
+  }
 }
 
-function hangarBox(hangar) {
-  const { pad, step } = metrics();
-  return {
-    x: pad + hangar.c * step,
-    y: pad + hangar.r * step,
-    size: step * 6,
-  };
-}
-
-function hangarSpot(ctx, r, c, color) {
+function drawSquareCell(ctx, r, c, color) {
   const { step } = metrics();
   const p = pointOf(r, c);
-  const radius = step * 0.32;
-  ctx.beginPath();
-  ctx.arc(p.x, p.y, radius + 1.6, 0, Math.PI * 2);
-  ctx.fillStyle = '#f4ead4';
+  const size = step * 0.7;
+  roundRect(ctx, p.x - size / 2, p.y - size / 2, size, size, step * 0.1);
+  ctx.fillStyle = color.hex;
   ctx.fill();
+  ctx.strokeStyle = color.deep;
+  ctx.lineWidth = 1.3;
+  ctx.stroke();
   ctx.beginPath();
-  ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+  ctx.arc(p.x, p.y, size * 0.16, 0, Math.PI * 2);
+  ctx.fillStyle = '#fff';
+  ctx.fill();
+}
+
+function drawTriangleCell(ctx, r, c) {
+  const { step } = metrics();
+  const p = pointOf(r, c);
+  const color = triangleColor(r, c);
+  const reach = step * 1.05;
+  const ang = triangleFacing(r, c);
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(ang);
+  ctx.beginPath();
+  ctx.moveTo(reach, 0);
+  ctx.lineTo(-reach * 0.7, reach * 0.78);
+  ctx.lineTo(-reach * 0.7, -reach * 0.78);
+  ctx.closePath();
   ctx.fillStyle = color.hex;
   ctx.fill();
   ctx.strokeStyle = color.deep;
   ctx.lineWidth = 1.4;
   ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(p.x, p.y, radius * 0.42, 0, Math.PI * 2);
-  ctx.fillStyle = '#fffaf1';
-  ctx.fill();
+  ctx.restore();
+  drawMiniPlane(ctx, p.x - Math.cos(ang) * step * 0.12, p.y - Math.sin(ang) * step * 0.12, {
+    hex: '#fffaf1', deep: '#3a2a18', soft: '#ffffff',
+  }, Math.max(0.32, step / 108), ang + Math.PI / 2);
 }
 
-function takeoffAnchor(side) {
+function hangarBox(side) {
   const hangar = HANGARS[side];
-  const start = TRACK[START[side]];
-  const dest = pointOf(start[0], start[1]);
-  const fromCell = {
-    0: [hangar.r + 5, hangar.c + 1],
-    1: [hangar.r + 4, hangar.c + 5],
-    2: [hangar.r, hangar.c + 4],
-    3: [hangar.r + 1, hangar.c],
-  }[side];
-  const from = pointOf(fromCell[0], fromCell[1]);
-  return { from, dest };
+  const a = pointOf(hangar.r, hangar.c);
+  const b = pointOf(hangar.r + 1, hangar.c + 1);
+  const { step } = metrics();
+  const pad = step * 0.18;
+  return {
+    x: a.x - step * 0.42 - pad,
+    y: a.y - step * 0.42 - pad,
+    size: (b.x - a.x) + step * 0.84 + pad * 2,
+  };
+}
+
+function drawHangar(ctx, game, side) {
+  const color = COLORS[side];
+  const box = hangarBox(side);
+  const { step } = metrics();
+  ctx.fillStyle = '#fff';
+  roundRect(ctx, box.x, box.y, box.size, box.size, step * 0.22);
+  ctx.fill();
+  ctx.strokeStyle = color.hex;
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  for (let i = 0; i < 4; i += 1) {
+    const [r, c] = coordOf(side, -1, i);
+    const p = pointOf(r, c);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, step * 0.22, 0, Math.PI * 2);
+    ctx.fillStyle = color.hex;
+    ctx.fill();
+    if (game.planes[side][i].progress >= FINISH) {
+      ctx.fillStyle = '#fff';
+      ctx.font = `700 ${Math.max(9, step * 0.28)}px "Noto Sans TC", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('至', p.x, p.y + 0.5);
+      ctx.textBaseline = 'alphabetic';
+    }
+  }
 }
 
 function drawTakeoff(ctx, side) {
   const color = COLORS[side];
-  const { step } = metrics();
-  const { from, dest } = takeoffAnchor(side);
+  const start = TRACK[START[side]];
+  const dest = pointOf(start[0], start[1]);
+  const box = hangarBox(side);
+  const from = {
+    0: { x: box.x, y: box.y + box.size },
+    1: { x: box.x + box.size, y: box.y + box.size },
+    2: { x: box.x + box.size, y: box.y },
+    3: { x: box.x, y: box.y },
+  }[side];
   const ang = Math.atan2(dest.y - from.y, dest.x - from.x);
-  const gap = step * 0.42;
-  const tipX = dest.x - Math.cos(ang) * gap;
-  const tipY = dest.y - Math.sin(ang) * gap;
+  const tipX = dest.x - Math.cos(ang) * 16;
+  const tipY = dest.y - Math.sin(ang) * 16;
   ctx.save();
-  ctx.lineCap = 'round';
-  ctx.strokeStyle = '#fff6d8';
-  ctx.lineWidth = 8;
-  ctx.beginPath();
-  ctx.moveTo(from.x, from.y);
-  ctx.lineTo(tipX, tipY);
-  ctx.stroke();
   ctx.strokeStyle = color.deep;
-  ctx.lineWidth = 4.4;
+  ctx.lineWidth = 2.4;
+  ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.moveTo(from.x, from.y);
   ctx.lineTo(tipX, tipY);
@@ -245,31 +263,12 @@ function drawTakeoff(ctx, side) {
   ctx.rotate(ang);
   ctx.fillStyle = color.deep;
   ctx.beginPath();
-  ctx.moveTo(10, 0);
-  ctx.lineTo(-6, 6.5);
-  ctx.lineTo(-6, -6.5);
+  ctx.moveTo(8, 0);
+  ctx.lineTo(-4, 4.5);
+  ctx.lineTo(-4, -4.5);
   ctx.closePath();
   ctx.fill();
   ctx.restore();
-}
-
-function drawCircuitBed(ctx) {
-  const { step } = metrics();
-  ctx.beginPath();
-  TRACK.forEach(([r, c], index) => {
-    const p = pointOf(r, c);
-    if (index === 0) ctx.moveTo(p.x, p.y);
-    else ctx.lineTo(p.x, p.y);
-  });
-  ctx.closePath();
-  ctx.strokeStyle = '#e2d0a8';
-  ctx.lineWidth = step * 0.7;
-  ctx.lineJoin = 'round';
-  ctx.lineCap = 'round';
-  ctx.stroke();
-  ctx.strokeStyle = 'rgba(138, 104, 16, 0.28)';
-  ctx.lineWidth = 1.4;
-  ctx.stroke();
 }
 
 function drawHomeLane(ctx, side) {
@@ -277,79 +276,64 @@ function drawHomeLane(ctx, side) {
   const lane = HOME[side];
   const first = pointOf(lane[0][0], lane[0][1]);
   const last = pointOf(lane[5][0], lane[5][1]);
-  const { step } = metrics();
-  ctx.save();
-  ctx.strokeStyle = color.soft;
-  ctx.lineWidth = step * 0.78;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(first.x, first.y);
-  ctx.lineTo(last.x, last.y);
-  ctx.stroke();
-  ctx.strokeStyle = color.hex;
-  ctx.lineWidth = step * 0.62;
-  ctx.stroke();
-  ctx.restore();
   const inward = Math.atan2(last.y - first.y, last.x - first.x);
-  lane.forEach(([r, c]) => homeTile(ctx, r, c, color, inward));
+  const { step } = metrics();
+  lane.forEach(([r, c]) => {
+    const p = pointOf(r, c);
+    const radius = step * 0.32;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+    ctx.fillStyle = color.hex;
+    ctx.fill();
+    ctx.strokeStyle = color.deep;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(inward);
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.moveTo(step * 0.12, 0);
+    ctx.lineTo(-step * 0.06, step * 0.08);
+    ctx.lineTo(-step * 0.06, -step * 0.08);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  });
+}
+
+function drawOctagon(ctx) {
+  const { pad, step } = metrics();
+  const outer = pad + step * 1.7;
+  const inner = VIEW - outer;
+  const cut = step * 2.15;
+  ctx.beginPath();
+  ctx.moveTo(outer + cut, outer);
+  ctx.lineTo(inner - cut, outer);
+  ctx.lineTo(inner, outer + cut);
+  ctx.lineTo(inner, inner - cut);
+  ctx.lineTo(inner - cut, inner);
+  ctx.lineTo(outer + cut, inner);
+  ctx.lineTo(outer, inner - cut);
+  ctx.lineTo(outer, outer + cut);
+  ctx.closePath();
+  ctx.fillStyle = '#fff';
+  ctx.fill();
+  ctx.strokeStyle = '#222';
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
 }
 
 export function drawBoard(ctx, game, view) {
   const { step } = metrics();
   ctx.clearRect(0, 0, VIEW, VIEW);
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, VIEW, VIEW);
 
-  const rim = ctx.createLinearGradient(0, 0, VIEW, VIEW);
-  rim.addColorStop(0, '#2b3d58');
-  rim.addColorStop(1, '#121b2b');
-  ctx.fillStyle = rim;
-  roundRect(ctx, 0, 0, VIEW, VIEW, 28);
-  ctx.fill();
+  drawOctagon(ctx);
 
-  const paper = ctx.createLinearGradient(0, 16, 0, VIEW - 16);
-  paper.addColorStop(0, '#f7efdc');
-  paper.addColorStop(1, '#ead9b4');
-  ctx.fillStyle = paper;
-  roundRect(ctx, 12, 12, VIEW - 24, VIEW - 24, 20);
-  ctx.fill();
-  ctx.strokeStyle = '#c4a15a';
-  ctx.lineWidth = 3;
-  ctx.stroke();
-
-  HANGARS.forEach((hangar, side) => {
-    if (!game.active.includes(side)) return;
-    const color = COLORS[side];
-    const box = hangarBox(hangar);
-    const wash = ctx.createLinearGradient(box.x, box.y, box.x + box.size, box.y + box.size);
-    wash.addColorStop(0, color.soft);
-    wash.addColorStop(1, color.hex);
-    ctx.fillStyle = wash;
-    roundRect(ctx, box.x, box.y, box.size, box.size, step * 0.28);
-    ctx.fill();
-    ctx.strokeStyle = color.deep;
-    ctx.lineWidth = 1.6;
-    ctx.stroke();
-    for (let i = 0; i < 4; i += 1) {
-      const [r, c] = coordOf(side, -1, i);
-      hangarSpot(ctx, r, c, color);
-      if (game.planes[side][i].progress >= FINISH) {
-        const p = pointOf(r, c);
-        ctx.fillStyle = color.deep;
-        ctx.font = '700 12px "ZCOOL XiaoWei", "Noto Sans TC", serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('至', p.x, p.y + 4);
-      }
-    }
-    const caption = `${color.name}機場`;
-    const labelY = hangar.r === 0 ? box.y + step * 0.52 : box.y + box.size - step * 0.52;
-    ctx.font = `700 ${Math.max(12, step * 0.28)}px "Noto Sans TC", sans-serif`;
-    ctx.fillStyle = color.deep;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(caption, box.x + box.size / 2, labelY);
-    ctx.textBaseline = 'alphabetic';
-  });
-
-  drawCircuitBed(ctx);
+  game.active.forEach((side) => drawHangar(ctx, game, side));
+  game.active.forEach((side) => drawTakeoff(ctx, side));
 
   const startSet = new Set(START);
   const flightSet = new Set(game.active.map((side) => TRACK.findIndex((cell) => (
@@ -358,71 +342,43 @@ export function drawBoard(ctx, game, view) {
 
   for (let i = 0; i < 52; i += 1) {
     const [r, c] = TRACK[i];
-    const kind = startSet.has(i) ? 'start' : flightSet.has(i) ? 'flight' : 'track';
-    circuitPad(ctx, r, c, COLORS[cellColor(i)], kind);
+    const color = COLORS[cellColor(i)];
+    if (isTriangleCell(r, c)) drawTriangleCell(ctx, r, c);
+    else if (startSet.has(i) || flightSet.has(i)) drawSquareCell(ctx, r, c, color);
+    else drawCircleCell(ctx, r, c, color, false);
   }
 
-  game.active.forEach((side) => drawTakeoff(ctx, side));
+  game.active.forEach((side) => drawHomeLane(ctx, side));
 
-  game.active.forEach((side) => {
-    drawHomeLane(ctx, side);
-    const flight = flightOf(side);
-    const a = pointOf(flight.from[0], flight.from[1]);
-    const b = pointOf(flight.to[0], flight.to[1]);
-    ctx.save();
-    ctx.setLineDash([8, 6]);
-    ctx.strokeStyle = COLORS[side].deep;
-    ctx.lineWidth = 2.6;
-    ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    ctx.lineTo(b.x, b.y);
-    ctx.stroke();
-    ctx.restore();
-    const ang = Math.atan2(b.y - a.y, b.x - a.x);
-    ctx.save();
-    ctx.translate((a.x + b.x) / 2, (a.y + b.y) / 2);
-    ctx.rotate(ang);
-    ctx.fillStyle = COLORS[side].deep;
-    ctx.beginPath();
-    ctx.moveTo(10, 0);
-    ctx.lineTo(-6, 5);
-    ctx.lineTo(-6, -5);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-  });
-
-  const mid = pointOf(7, 7);
+  const mid = pointOf(9, 9);
+  const diamond = step * 0.92;
   const wedges = [
-    [Math.PI * 0.25, Math.PI * 0.75, COLORS[0]],
-    [-Math.PI * 0.25, Math.PI * 0.25, COLORS[1]],
-    [Math.PI * 0.75, Math.PI * 1.25, COLORS[3]],
-    [Math.PI * 1.25, Math.PI * 1.75, COLORS[2]],
+    [COLORS[0], [-diamond, 0], [0, -diamond], [diamond, 0]],
+    [COLORS[3], [0, -diamond], [diamond, 0], [0, diamond]],
+    [COLORS[2], [diamond, 0], [0, diamond], [-diamond, 0]],
+    [COLORS[1], [0, diamond], [-diamond, 0], [0, -diamond]],
   ];
-  wedges.forEach(([a0, a1, color]) => {
+  wedges.forEach(([color, a, b, c]) => {
     ctx.beginPath();
-    ctx.moveTo(mid.x, mid.y);
-    ctx.arc(mid.x, mid.y, step * 0.92, a0, a1);
+    ctx.moveTo(mid.x + a[0], mid.y + a[1]);
+    ctx.lineTo(mid.x + b[0], mid.y + b[1]);
+    ctx.lineTo(mid.x + c[0], mid.y + c[1]);
     ctx.closePath();
     ctx.fillStyle = color.hex;
     ctx.fill();
   });
   ctx.beginPath();
-  ctx.arc(mid.x, mid.y, step * 0.38, 0, Math.PI * 2);
-  ctx.fillStyle = '#1b2433';
-  ctx.fill();
-  ctx.strokeStyle = '#e4c27a';
-  ctx.lineWidth = 2;
+  ctx.moveTo(mid.x, mid.y - diamond);
+  ctx.lineTo(mid.x + diamond, mid.y);
+  ctx.lineTo(mid.x, mid.y + diamond);
+  ctx.lineTo(mid.x - diamond, mid.y);
+  ctx.closePath();
+  ctx.strokeStyle = '#222';
+  ctx.lineWidth = 1.4;
   ctx.stroke();
-  ctx.fillStyle = '#f7efdc';
-  ctx.font = '700 16px "ZCOOL XiaoWei", serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('終', mid.x, mid.y + 1);
-  ctx.textBaseline = 'alphabetic';
 
   const legal = new Set(view.legal || []);
-  const planeScale = Math.max(0.46, step / 82);
+  const planeScale = Math.max(0.34, step / 96);
   game.active.forEach((side) => {
     game.planes[side].forEach((plane, index) => {
       if (plane.progress >= FINISH) return;
@@ -433,9 +389,9 @@ export function drawBoard(ctx, game, view) {
       const glow = side === game.turn && legal.has(index);
       if (glow) {
         ctx.beginPath();
-        ctx.arc(p.x, p.y, step * 0.38, 0, Math.PI * 2);
-        ctx.strokeStyle = '#fff4c8';
-        ctx.lineWidth = 2.4;
+        ctx.arc(p.x, p.y, step * 0.4, 0, Math.PI * 2);
+        ctx.strokeStyle = '#f0c14a';
+        ctx.lineWidth = 2.2;
         ctx.stroke();
       }
       const tilt = [-0.15, 1.35, 2.9, -1.7][side];
@@ -445,7 +401,7 @@ export function drawBoard(ctx, game, view) {
 
   if (view.mover) {
     const p = pointOf(view.mover.coord[0], view.mover.coord[1]);
-    drawPlane(ctx, p.x, p.y - (view.mover.lift || 0), COLORS[view.mover.side], planeScale + 0.08, 0, true);
+    drawPlane(ctx, p.x, p.y - (view.mover.lift || 0), COLORS[view.mover.side], planeScale + 0.06, 0, true);
   }
 
   (view.bursts || []).forEach((burst) => {

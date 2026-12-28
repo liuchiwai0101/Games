@@ -8,37 +8,34 @@ export const COLORS = [
 export const TRACK = (() => {
   const cells = [];
   const add = (r, c) => cells.push([r, c]);
-  for (let r = 6; r <= 8; r += 1) add(r, 0);
-  for (let c = 1; c <= 5; c += 1) add(8, c);
-  for (let r = 9; r <= 14; r += 1) add(r, 6);
-  for (let c = 7; c <= 8; c += 1) add(14, c);
-  for (let r = 13; r >= 9; r -= 1) add(r, 8);
-  for (let c = 9; c <= 14; c += 1) add(8, c);
-  for (let r = 7; r >= 6; r -= 1) add(r, 14);
-  for (let c = 13; c >= 9; c -= 1) add(6, c);
-  for (let r = 5; r >= 0; r -= 1) add(r, 8);
-  for (let c = 7; c >= 6; c -= 1) add(0, c);
-  for (let r = 1; r <= 5; r += 1) add(r, 6);
-  for (let c = 5; c >= 1; c -= 1) add(6, c);
+  for (let r = 3; r <= 14; r += 1) add(r, 16);
+  add(16, 16);
+  for (let c = 14; c >= 3; c -= 1) add(16, c);
+  add(16, 2);
+  for (let r = 14; r >= 3; r -= 1) add(r, 2);
+  add(2, 2);
+  for (let c = 3; c <= 14; c += 1) add(2, c);
+  add(2, 16);
   return cells;
 })();
 
-export const START = [15, 28, 41, 2];
+export const START = [0, 39, 26, 13];
 export const FINISH = 57;
 export const HOME_LEN = 6;
+export const CENTER = [9, 9];
 
 export const HANGARS = [
-  { r: 9, c: 9 },
-  { r: 0, c: 9 },
+  { r: 0, c: 17 },
   { r: 0, c: 0 },
-  { r: 9, c: 0 },
+  { r: 17, c: 0 },
+  { r: 17, c: 17 },
 ];
 
 export const HOME = [
-  [[13, 7], [12, 7], [11, 7], [10, 7], [9, 7], [8, 7]],
-  [[7, 13], [7, 12], [7, 11], [7, 10], [7, 9], [7, 8]],
-  [[1, 7], [2, 7], [3, 7], [4, 7], [5, 7], [6, 7]],
-  [[7, 1], [7, 2], [7, 3], [7, 4], [7, 5], [7, 6]],
+  [[3, 9], [4, 9], [5, 9], [6, 9], [7, 9], [8, 9]],
+  [[9, 3], [9, 4], [9, 5], [9, 6], [9, 7], [9, 8]],
+  [[15, 9], [14, 9], [13, 9], [12, 9], [11, 9], [10, 9]],
+  [[9, 15], [9, 14], [9, 13], [9, 12], [9, 11], [9, 10]],
 ];
 
 export function trackIndex(side, progress) {
@@ -46,15 +43,15 @@ export function trackIndex(side, progress) {
 }
 
 export function cellColor(trackIdx) {
-  return (trackIdx + 1) % 4;
+  return [0, 3, 2, 1][trackIdx % 4];
 }
 
 export function coordOf(side, progress, plane = 0) {
   if (progress < 0) {
     const hangar = HANGARS[side];
-    return [hangar.r + 2 + Math.floor(plane / 2), hangar.c + 2 + (plane % 2)];
+    return [hangar.r + Math.floor(plane / 2), hangar.c + (plane % 2)];
   }
-  if (progress >= FINISH) return [7, 7];
+  if (progress >= FINISH) return CENTER;
   if (progress >= 51) return HOME[side][progress - 51];
   return TRACK[trackIndex(side, progress)];
 }
@@ -173,13 +170,15 @@ function homeCrossHits(game, mover, from, to) {
       const maxR = Math.max(r1, r2);
       const minC = Math.min(c1, c2);
       const maxC = Math.max(c1, c2);
-      const onLine = r1 === r2
-        ? r === r1 && c > minC && c < maxC
-        : c1 === c2
-          ? c === c1 && r > minR && r < maxR
-          : Math.abs((r - r1) * (c2 - c1) - (c - c1) * (r2 - r1)) <= 1
-            && r >= minR && r <= maxR && c >= minC && c <= maxC
-            && !(r === r1 && c === c1) && !(r === r2 && c === c2);
+      const dx = c2 - c1;
+      const dy = r2 - r1;
+      const len2 = dx * dx + dy * dy || 1;
+      const t = Math.max(0, Math.min(1, ((c - c1) * dx + (r - r1) * dy) / len2));
+      const dist = Math.hypot(c - (c1 + t * dx), r - (r1 + t * dy));
+      const onLine = dist <= 0.85
+        && r >= minR - 0.2 && r <= maxR + 0.2
+        && c >= minC - 0.2 && c <= maxC + 0.2
+        && !(r === r1 && c === c1) && !(r === r2 && c === c2);
       if (onLine) hits.push({ side, plane: planeIndex });
     });
   });
