@@ -137,6 +137,21 @@
 
       <aside class="margin margin-right" aria-hidden="true">
         <svg class="scroll" viewBox="0 0 360 980" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <radialGradient id="cinnabarR" cx="34%" cy="30%" r="70%">
+              <stop offset="0" stop-color="#ffb0a4" />
+              <stop offset="0.45" stop-color="#c4332c" />
+              <stop offset="1" stop-color="#4a0c0c" />
+            </radialGradient>
+            <radialGradient id="jadeR" cx="34%" cy="30%" r="70%">
+              <stop offset="0" stop-color="#c8ffe8" />
+              <stop offset="0.45" stop-color="#2aa37e" />
+              <stop offset="1" stop-color="#06382c" />
+            </radialGradient>
+            <filter id="dropR" x="-40%" y="-40%" width="180%" height="180%">
+              <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#000" flood-opacity="0.4" />
+            </filter>
+          </defs>
           <rect width="360" height="980" fill="#1a0c0c" />
           <circle cx="200" cy="420" r="220" fill="#2a1210" opacity="0.7" />
           <g stroke="#d7b56a" stroke-opacity="0.28" fill="none" stroke-width="1.4">
@@ -145,10 +160,10 @@
           <text x="180" y="150" text-anchor="middle" fill="#d7b56a" font-family="ZCOOL XiaoWei, serif" font-size="28" letter-spacing="0.28em">彈珠</text>
           <ellipse cx="150" cy="360" rx="78" ry="18" fill="#050303" opacity="0.45" />
           <ellipse cx="230" cy="520" rx="78" ry="18" fill="#050303" opacity="0.35" />
-          <g filter="url(#dropL)">
-            <circle cx="150" cy="330" r="72" fill="url(#cinnabarL)" />
+          <g filter="url(#dropR)">
+            <circle cx="150" cy="330" r="72" fill="url(#cinnabarR)" />
             <ellipse cx="128" cy="304" rx="22" ry="12" fill="#ffffff" opacity="0.38" transform="rotate(-28 128 304)" />
-            <circle cx="230" cy="490" r="72" fill="url(#jadeL)" />
+            <circle cx="230" cy="490" r="72" fill="url(#jadeR)" />
             <ellipse cx="206" cy="462" rx="22" ry="12" fill="#ffffff" opacity="0.55" transform="rotate(-28 206 462)" />
           </g>
           <g>

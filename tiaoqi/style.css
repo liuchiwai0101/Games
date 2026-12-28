@@ -332,9 +332,9 @@ h1 {
   inset: 0;
   display: flex;
   justify-content: center;
-  align-items: flex-start;
-  padding: 7% 14px 0;
-  background: linear-gradient(180deg, rgba(16, 8, 8, 0.78), rgba(16, 8, 8, 0.46) 52%, rgba(16, 8, 8, 0.08));
+  align-items: center;
+  padding: 12px;
+  background: linear-gradient(180deg, rgba(16, 8, 8, 0.62), rgba(16, 8, 8, 0.42) 52%, rgba(16, 8, 8, 0.28));
   pointer-events: none;
 }
 
@@ -346,6 +346,8 @@ h1 {
 
 .card {
   width: min(320px, 100%);
+  max-height: 100%;
+  overflow: auto;
   padding: 14px 16px 16px;
   text-align: center;
   border-radius: 16px;
@@ -544,6 +546,11 @@ h1 {
 }
 
 @media (max-width: 520px) {
+  .app {
+    justify-content: flex-start;
+    gap: 8px;
+    padding-top: max(8px, env(safe-area-inset-top));
+  }
   .modes { flex: 1 1 100%; }
   .eyebrow { letter-spacing: 0.18em; }
   h1 { font-size: 30px; letter-spacing: 0.12em; }
@@ -551,9 +558,24 @@ h1 {
   .chip { padding: 6px 8px; }
   .chip span { font-size: 11px; letter-spacing: 0.04em; }
   .chip strong { font-size: 16px; }
-  .card { padding: 12px 12px 14px; }
-  .card h2 { font-size: 34px; }
-  .result-score strong { font-size: 48px; }
+  .veil { padding: 8px; }
+  .card { width: min(292px, 100%); padding: 10px 12px 12px; }
+  .card h2 { font-size: 28px; margin: 4px 0 6px; }
+  .chop { width: 64px; height: 64px; }
+  .result-score { margin: 0 0 4px; }
+  .result-score strong { font-size: 34px; }
+  .best { margin-top: 4px; }
+  .cta { min-height: 44px; margin-top: 10px; font-size: 16px; letter-spacing: 0.16em; }
+  .hint { margin-top: 6px !important; }
+  .veil.end .hint { display: none; }
+  .veil:not(.end) .ornament { margin-bottom: 2px; }
+  .veil:not(.end) .kicker { font-size: 11px; }
+  .veil:not(.end) .kicker::after { margin-top: 4px; }
+  .veil:not(.end) .card h2 { font-size: 26px; margin: 2px 0 4px; }
+  .veil:not(.end) .card p { font-size: 13px; line-height: 1.45; }
+  .veil:not(.end) .best { margin-top: 4px; font-size: 12px !important; }
+  .veil:not(.end) .cta { margin-top: 8px; }
+  .veil:not(.end) .hint { display: none; }
   .keys { display: none; }
   .actions { gap: 4px; }
 }
