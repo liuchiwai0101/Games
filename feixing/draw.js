@@ -112,7 +112,7 @@ function drawPlane(ctx, x, y, color, scale, tilt, glow) {
 function circuitPad(ctx, r, c, color, kind) {
   const { step } = metrics();
   const p = pointOf(r, c);
-  const radius = kind === 'start' ? step * 0.4 : step * 0.34;
+  const radius = kind === 'start' ? step * 0.36 : step * 0.32;
   ctx.beginPath();
   ctx.arc(p.x, p.y, radius + 1.6, 0, Math.PI * 2);
   ctx.fillStyle = '#f4ead4';
@@ -154,9 +154,9 @@ function circuitPad(ctx, r, c, color, kind) {
 function homeTile(ctx, r, c, color, inward) {
   const { step } = metrics();
   const p = pointOf(r, c);
-  const w = step * 0.78;
-  const h = step * 0.62;
-  roundRect(ctx, p.x - w / 2, p.y - h / 2, w, h, 5);
+  const w = step * 0.7;
+  const h = step * 0.7;
+  roundRect(ctx, p.x - w / 2, p.y - h / 2, w, h, step * 0.16);
   ctx.fillStyle = color.hex;
   ctx.fill();
   ctx.strokeStyle = color.deep;
@@ -167,34 +167,55 @@ function homeTile(ctx, r, c, color, inward) {
   ctx.rotate(inward);
   ctx.fillStyle = 'rgba(255,250,241,0.92)';
   ctx.beginPath();
-  ctx.moveTo(step * 0.16, 0);
-  ctx.lineTo(-step * 0.08, step * 0.1);
-  ctx.lineTo(-step * 0.08, -step * 0.1);
+  ctx.moveTo(step * 0.14, 0);
+  ctx.lineTo(-step * 0.07, step * 0.09);
+  ctx.lineTo(-step * 0.07, -step * 0.09);
   ctx.closePath();
   ctx.fill();
   ctx.restore();
 }
 
-function hangarBox(hangar) {
+function hangarOrigin(hangar) {
   const { pad, step } = metrics();
   return {
-    x: pad + hangar.c * step + 4,
-    y: pad + hangar.r * step + 4,
-    size: step * 6 - 8,
+    x: pad + hangar.c * step,
+    y: pad + hangar.r * step,
+    size: step * 6,
   };
+}
+
+function hangarPad(ctx, r, c, color, parking) {
+  const { step } = metrics();
+  const p = pointOf(r, c);
+  const radius = step * 0.32;
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, radius + 1.6, 0, Math.PI * 2);
+  ctx.fillStyle = '#f4ead4';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+  ctx.fillStyle = parking ? color.hex : color.soft;
+  ctx.fill();
+  ctx.strokeStyle = parking ? color.deep : 'rgba(40, 24, 10, 0.22)';
+  ctx.lineWidth = parking ? 1.4 : 1;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, radius * 0.42, 0, Math.PI * 2);
+  ctx.fillStyle = '#fffaf1';
+  ctx.fill();
 }
 
 function takeoffAnchor(side) {
   const hangar = HANGARS[side];
-  const box = hangarBox(hangar);
   const start = TRACK[START[side]];
   const dest = pointOf(start[0], start[1]);
-  const from = {
-    0: { x: box.x + 10, y: box.y + box.size - 16 },
-    1: { x: box.x + box.size - 16, y: box.y + box.size - 10 },
-    2: { x: box.x + box.size - 10, y: box.y + 16 },
-    3: { x: box.x + 16, y: box.y + 10 },
+  const fromCell = {
+    0: [hangar.r + 4, hangar.c + 1],
+    1: [hangar.r + 4, hangar.c + 4],
+    2: [hangar.r + 1, hangar.c + 4],
+    3: [hangar.r + 1, hangar.c + 1],
   }[side];
+  const from = pointOf(fromCell[0], fromCell[1]);
   return { from, dest };
 }
 
@@ -241,7 +262,7 @@ function drawCircuitBed(ctx) {
   });
   ctx.closePath();
   ctx.strokeStyle = '#e2d0a8';
-  ctx.lineWidth = step * 0.78;
+  ctx.lineWidth = step * 0.7;
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
   ctx.stroke();
@@ -258,14 +279,14 @@ function drawHomeLane(ctx, side) {
   const { step } = metrics();
   ctx.save();
   ctx.strokeStyle = color.soft;
-  ctx.lineWidth = step * 0.86;
+  ctx.lineWidth = step * 0.78;
   ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.moveTo(first.x, first.y);
   ctx.lineTo(last.x, last.y);
   ctx.stroke();
   ctx.strokeStyle = color.hex;
-  ctx.lineWidth = step * 0.7;
+  ctx.lineWidth = step * 0.62;
   ctx.stroke();
   ctx.restore();
   const inward = Math.atan2(last.y - first.y, last.x - first.x);
@@ -296,39 +317,38 @@ export function drawBoard(ctx, game, view) {
   HANGARS.forEach((hangar, side) => {
     if (!game.active.includes(side)) return;
     const color = COLORS[side];
-    const box = hangarBox(hangar);
-    const wash = ctx.createLinearGradient(box.x, box.y, box.x + box.size, box.y + box.size);
-    wash.addColorStop(0, color.soft);
-    wash.addColorStop(1, color.hex);
-    ctx.fillStyle = wash;
-    roundRect(ctx, box.x, box.y, box.size, box.size, 16);
-    ctx.fill();
-    ctx.strokeStyle = color.deep;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,0.18)';
-    roundRect(ctx, box.x + 8, box.y + 8, box.size - 16, box.size - 16, 12);
+    const parking = new Set();
+    for (let i = 0; i < 4; i += 1) {
+      const [r, c] = coordOf(side, -1, i);
+      parking.add(`${r},${c}`);
+    }
+    for (let r = hangar.r; r < hangar.r + 6; r += 1) {
+      for (let c = hangar.c; c < hangar.c + 6; c += 1) {
+        hangarPad(ctx, r, c, color, parking.has(`${r},${c}`));
+      }
+    }
+    const origin = hangarOrigin(hangar);
+    const labelRow = hangar.r === 0 ? hangar.r + 5 : hangar.r;
+    const label = pointOf(labelRow, hangar.c + 2);
+    const caption = `${color.name}機場`;
+    ctx.font = `700 ${Math.max(10, step * 0.24)}px "Noto Sans TC", sans-serif`;
+    const tw = ctx.measureText(caption).width;
+    roundRect(ctx, origin.x + origin.size / 2 - tw / 2 - 6, label.y - step * 0.2, tw + 12, step * 0.4, 8);
+    ctx.fillStyle = 'rgba(255, 250, 241, 0.92)';
     ctx.fill();
     ctx.fillStyle = color.deep;
-    ctx.font = '700 14px "Noto Sans TC", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`${color.name}機場`, box.x + box.size / 2, box.y + 22);
+    ctx.textBaseline = 'middle';
+    ctx.fillText(caption, origin.x + origin.size / 2, label.y);
+    ctx.textBaseline = 'alphabetic';
     for (let i = 0; i < 4; i += 1) {
-      const done = game.planes[side][i].progress >= FINISH;
+      if (game.planes[side][i].progress < FINISH) continue;
       const [r, c] = coordOf(side, -1, i);
       const p = pointOf(r, c);
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, step * 0.4, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(255,250,241,0.55)';
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.7)';
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-      if (done) {
-        ctx.fillStyle = color.deep;
-        ctx.font = '700 12px "ZCOOL XiaoWei", serif';
-        ctx.fillText('至', p.x, p.y + 4);
-      }
+      ctx.fillStyle = color.deep;
+      ctx.font = '700 12px "ZCOOL XiaoWei", "Noto Sans TC", serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('至', p.x, p.y + 4);
     }
   });
 
@@ -405,7 +425,7 @@ export function drawBoard(ctx, game, view) {
   ctx.textBaseline = 'alphabetic';
 
   const legal = new Set(view.legal || []);
-  const planeScale = Math.max(0.72, step / 50);
+  const planeScale = Math.max(0.46, step / 82);
   game.active.forEach((side) => {
     game.planes[side].forEach((plane, index) => {
       if (plane.progress >= FINISH) return;
@@ -416,7 +436,7 @@ export function drawBoard(ctx, game, view) {
       const glow = side === game.turn && legal.has(index);
       if (glow) {
         ctx.beginPath();
-        ctx.arc(p.x, p.y, step * 0.48, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, step * 0.38, 0, Math.PI * 2);
         ctx.strokeStyle = '#fff4c8';
         ctx.lineWidth = 2.4;
         ctx.stroke();
