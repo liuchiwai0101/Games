@@ -1,59 +1,51 @@
 import {
-  COLORS, FINISH, HOME, START, TRACK, cellColor, coordOf,
+  COLORS, FINISH, HOME, coordOf,
 } from './game.js';
 
 export const VIEW = 720;
-const PAD = 12;
-const GRID = 19;
-const CROSS = 15;
-const CROSS_ORIGIN = 2;
+const UNIT = 10;
+const OCT = { l: 96, t: 96, r: 624, b: 624, cut: 120 };
+const CX = 360;
+const CY = 360;
 
 export function metrics() {
-  const step = (VIEW - PAD * 2) / GRID;
-  return { pad: PAD, step };
+  return { pad: 12, step: 30 };
+}
+
+function isHangar(r, c) {
+  return r < 0 || c < 0 || r > 80 || c > 80;
 }
 
 function hangarPoint(r, c) {
-  const { step } = metrics();
-  const side = r < 0 && c > 14 ? 0 : r < 0 && c < 0 ? 1 : r > 14 && c < 0 ? 2 : 3;
+  const side = r < 0 && c > 80 ? 0 : r < 0 && c < 0 ? 1 : r > 80 && c < 0 ? 2 : 3;
   const plane = side === 0
-    ? (r + 2) * 2 + (c - 15)
+    ? (r + 2) * 2 + (c - 90)
     : side === 1
       ? (r + 2) * 2 + (c + 2)
       : side === 2
-        ? (r - 15) * 2 + (c + 2)
-        : (r - 15) * 2 + (c - 15);
-  const gap = step * 0.58;
-  const inset = step * 0.78;
+        ? (r - 90) * 2 + (c + 2)
+        : (r - 90) * 2 + (c - 90);
   const origin = [
-    { x: VIEW - inset - gap, y: inset },
-    { x: inset, y: inset },
-    { x: inset, y: VIEW - inset - gap },
-    { x: VIEW - inset - gap, y: VIEW - inset - gap },
+    { x: 668, y: 28 },
+    { x: 28, y: 28 },
+    { x: 28, y: 668 },
+    { x: 668, y: 668 },
   ][side];
   return {
-    x: origin.x + (plane % 2) * gap,
-    y: origin.y + Math.floor(plane / 2) * gap,
-    step,
+    x: origin.x + (plane % 2) * 24,
+    y: origin.y + Math.floor(plane / 2) * 24,
+    step: 30,
   };
 }
 
 export function pointOf(r, c) {
-  if (r < 0 || c < 0 || r > 14 || c > 14) return hangarPoint(r, c);
-  const { pad, step } = metrics();
-  const origin = pad + CROSS_ORIGIN * step;
-  return { x: origin + (c + 0.5) * step, y: origin + (r + 0.5) * step, step };
-}
-
-function crossOrigin() {
-  const { pad, step } = metrics();
-  return pad + CROSS_ORIGIN * step;
+  if (isHangar(r, c)) return hangarPoint(r, c);
+  return { x: c * UNIT, y: r * UNIT, step: 30 };
 }
 
 export function hitPlane(game, x, y) {
-  const { step } = metrics();
   let best = -1;
-  let bestD = step * 0.72;
+  let bestD = 22;
   const seen = [];
   game.active.forEach((side) => {
     game.planes[side].forEach((plane, index) => {
@@ -143,159 +135,33 @@ function drawPlane(ctx, x, y, color, scale, tilt, glow) {
   ctx.restore();
 }
 
-function cellRect(r, c) {
-  const { step } = metrics();
-  const p = pointOf(r, c);
-  return { x: p.x - step / 2, y: p.y - step / 2, w: step, h: step, p, step };
-}
-
-function drawPackedCell(ctx, r, c, color) {
-  const cell = cellRect(r, c);
-  ctx.fillStyle = color.hex;
-  ctx.fillRect(cell.x, cell.y, cell.w, cell.h);
-  ctx.strokeStyle = 'rgba(40, 28, 16, 0.35)';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(cell.x + 0.5, cell.y + 0.5, cell.w - 1, cell.h - 1);
+function octagonPath(ctx) {
+  const { l, t, r, b, cut } = OCT;
   ctx.beginPath();
-  ctx.arc(cell.p.x, cell.p.y, cell.step * 0.22, 0, Math.PI * 2);
-  ctx.fillStyle = '#fff';
-  ctx.fill();
-}
-
-function hangarBox(side) {
-  const a = pointOf(...coordOf(side, -1, 0));
-  const b = pointOf(...coordOf(side, -1, 3));
-  const { step } = metrics();
-  const pad = step * 0.28;
-  const x = Math.min(a.x, b.x) - pad;
-  const y = Math.min(a.y, b.y) - pad;
-  return { x, y, size: Math.abs(b.x - a.x) + pad * 2 };
-}
-
-function drawHangar(ctx, game, side) {
-  const color = COLORS[side];
-  const box = hangarBox(side);
-  const { step } = metrics();
-  ctx.fillStyle = '#fff';
-  roundRect(ctx, box.x, box.y, box.size, box.size, step * 0.16);
-  ctx.fill();
-  ctx.strokeStyle = color.deep;
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  for (let i = 0; i < 4; i += 1) {
-    const [r, c] = coordOf(side, -1, i);
-    const p = pointOf(r, c);
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, step * 0.2, 0, Math.PI * 2);
-    ctx.fillStyle = color.hex;
-    ctx.fill();
-    if (game.planes[side][i].progress >= FINISH) {
-      ctx.fillStyle = '#fff';
-      ctx.font = `700 ${Math.max(8, step * 0.24)}px "Noto Sans TC", sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('至', p.x, p.y + 0.5);
-      ctx.textBaseline = 'alphabetic';
-    }
-  }
-}
-
-function drawTakeoff(ctx, side) {
-  const color = COLORS[side];
-  const start = TRACK[START[side]];
-  const dest = pointOf(start[0], start[1]);
-  const box = hangarBox(side);
-  const from = {
-    0: { x: box.x, y: box.y + box.size * 0.72 },
-    1: { x: box.x + box.size, y: box.y + box.size * 0.72 },
-    2: { x: box.x + box.size, y: box.y + box.size * 0.28 },
-    3: { x: box.x, y: box.y + box.size * 0.28 },
-  }[side];
-  const ang = Math.atan2(dest.y - from.y, dest.x - from.x);
-  const tipX = dest.x - Math.cos(ang) * 14;
-  const tipY = dest.y - Math.sin(ang) * 14;
-  ctx.save();
-  ctx.strokeStyle = color.deep;
-  ctx.lineWidth = 2;
-  ctx.setLineDash([5, 4]);
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(from.x, from.y);
-  ctx.lineTo(tipX, tipY);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.translate(tipX, tipY);
-  ctx.rotate(ang);
-  ctx.fillStyle = color.deep;
-  ctx.beginPath();
-  ctx.moveTo(7, 0);
-  ctx.lineTo(-3.5, 4);
-  ctx.lineTo(-3.5, -4);
+  ctx.moveTo(l + cut, t);
+  ctx.lineTo(r - cut, t);
+  ctx.lineTo(r, t + cut);
+  ctx.lineTo(r, b - cut);
+  ctx.lineTo(r - cut, b);
+  ctx.lineTo(l + cut, b);
+  ctx.lineTo(l, b - cut);
+  ctx.lineTo(l, t + cut);
   ctx.closePath();
-  ctx.fill();
-  ctx.restore();
 }
 
-function drawHomeLane(ctx, side) {
-  const color = COLORS[side];
-  const lane = HOME[side];
-  const first = cellRect(lane[0][0], lane[0][1]);
-  const last = cellRect(lane[5][0], lane[5][1]);
-  const x = Math.min(first.x, last.x);
-  const y = Math.min(first.y, last.y);
-  const w = Math.max(first.x + first.w, last.x + last.w) - x;
-  const h = Math.max(first.y + first.h, last.y + last.h) - y;
+function fillStrokeRect(ctx, x, y, w, h, color) {
   ctx.fillStyle = color.hex;
   ctx.fillRect(x, y, w, h);
-  ctx.strokeStyle = color.deep;
-  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = 'rgba(40, 28, 16, 0.38)';
+  ctx.lineWidth = 1;
   ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
-  const inward = Math.atan2(last.p.y - first.p.y, last.p.x - first.p.x);
-  lane.forEach(([r, c]) => {
-    const p = pointOf(r, c);
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, first.step * 0.2, 0, Math.PI * 2);
-    ctx.fillStyle = '#fff';
-    ctx.fill();
-    ctx.save();
-    ctx.translate(p.x, p.y);
-    ctx.rotate(inward);
-    ctx.fillStyle = color.deep;
-    ctx.beginPath();
-    ctx.moveTo(first.step * 0.1, 0);
-    ctx.lineTo(-first.step * 0.05, first.step * 0.07);
-    ctx.lineTo(-first.step * 0.05, -first.step * 0.07);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-  });
 }
 
-function octagonPath(ctx) {
-  const { step } = metrics();
-  const origin = crossOrigin();
-  const outer = origin - step * 0.08;
-  const inner = origin + CROSS * step + step * 0.08;
-  const cut = step * 2.35;
+function spot(ctx, x, y, radius = 6.4) {
   ctx.beginPath();
-  ctx.moveTo(outer + cut, outer);
-  ctx.lineTo(inner - cut, outer);
-  ctx.lineTo(inner, outer + cut);
-  ctx.lineTo(inner, inner - cut);
-  ctx.lineTo(inner - cut, inner);
-  ctx.lineTo(outer + cut, inner);
-  ctx.lineTo(outer, inner - cut);
-  ctx.lineTo(outer, outer + cut);
-  ctx.closePath();
-}
-
-function drawOctagon(ctx) {
-  octagonPath(ctx);
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
   ctx.fillStyle = '#fff';
   ctx.fill();
-  ctx.strokeStyle = '#222';
-  ctx.lineWidth = 2.2;
-  ctx.stroke();
 }
 
 function drawTriangle(ctx, points, color) {
@@ -309,123 +175,408 @@ function drawTriangle(ctx, points, color) {
   ctx.strokeStyle = color.deep;
   ctx.lineWidth = 1.1;
   ctx.stroke();
-  const cx = (points[0].x + points[1].x + points[2].x) / 3;
-  const cy = (points[0].y + points[1].y + points[2].y) / 3;
-  return { x: cx, y: cy };
+  return {
+    x: (points[0].x + points[1].x + points[2].x) / 3,
+    y: (points[0].y + points[1].y + points[2].y) / 3,
+  };
 }
 
-function drawCornerCut(ctx, corner) {
-  const { step } = metrics();
-  const o = crossOrigin();
-  const span = CROSS * step;
-  const cut = step * 2.35;
-  const specs = {
-    tl: { ax: o, ay: o + cut, bx: o + cut, by: o, ix: 1, iy: 1, colors: [COLORS[3], COLORS[2], COLORS[3], COLORS[2]], tilt: Math.PI * 0.75 },
-    tr: { ax: o + span, ay: o + cut, bx: o + span - cut, by: o, ix: -1, iy: 1, colors: [COLORS[1], COLORS[0], COLORS[2], COLORS[1]], tilt: Math.PI * 0.25 },
-    bl: { ax: o, ay: o + span - cut, bx: o + cut, by: o + span, ix: 1, iy: -1, colors: [COLORS[0], COLORS[2], COLORS[3], COLORS[0]], tilt: -Math.PI * 0.75 },
-    br: { ax: o + span, ay: o + span - cut, bx: o + span - cut, by: o + span, ix: -1, iy: -1, colors: [COLORS[1], COLORS[2], COLORS[3], COLORS[1]], tilt: -Math.PI * 0.25 },
-  }[corner];
+function drawGlyph(ctx, x, y, tilt) {
   ctx.save();
-  octagonPath(ctx);
-  ctx.clip();
-  const depth = step * 1.55;
-  let plane = null;
-  for (let i = 0; i < 4; i += 1) {
-    const t0 = i / 4;
-    const t1 = (i + 1) / 4;
-    const p0 = { x: specs.ax + (specs.bx - specs.ax) * t0, y: specs.ay + (specs.by - specs.ay) * t0 };
-    const p1 = { x: specs.ax + (specs.bx - specs.ax) * t1, y: specs.ay + (specs.by - specs.ay) * t1 };
-    const midEdge = { x: (p0.x + p1.x) / 2, y: (p0.y + p1.y) / 2 };
-    const tip = { x: midEdge.x + specs.ix * depth, y: midEdge.y + specs.iy * depth };
-    const mid = drawTriangle(ctx, [p0, p1, tip], specs.colors[i]);
-    if (i === 1) plane = mid;
-  }
-  if (plane) {
-    ctx.save();
-    ctx.translate(plane.x, plane.y);
-    ctx.rotate(specs.tilt);
-    ctx.scale(Math.max(0.5, step / 68), Math.max(0.5, step / 68));
-    ctx.fillStyle = '#fffdf6';
-    ctx.strokeStyle = '#1c140c';
-    ctx.lineWidth = 1.1;
-    ctx.beginPath();
-    ctx.moveTo(0, -9);
-    ctx.lineTo(2.2, -2);
-    ctx.lineTo(9, 1.5);
-    ctx.lineTo(9, 3.4);
-    ctx.lineTo(2, 2.2);
-    ctx.lineTo(1.4, 7);
-    ctx.lineTo(4, 9);
-    ctx.lineTo(-4, 9);
-    ctx.lineTo(-1.4, 7);
-    ctx.lineTo(-2, 2.2);
-    ctx.lineTo(-9, 3.4);
-    ctx.lineTo(-9, 1.5);
-    ctx.lineTo(-2.2, -2);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-  }
+  ctx.translate(x, y);
+  ctx.rotate(tilt);
+  ctx.scale(0.62, 0.62);
+  ctx.fillStyle = '#fffdf6';
+  ctx.strokeStyle = '#1c140c';
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.moveTo(0, -9);
+  ctx.lineTo(2.2, -2);
+  ctx.lineTo(9, 1.5);
+  ctx.lineTo(9, 3.4);
+  ctx.lineTo(2, 2.2);
+  ctx.lineTo(1.4, 7);
+  ctx.lineTo(4, 9);
+  ctx.lineTo(-4, 9);
+  ctx.lineTo(-1.4, 7);
+  ctx.lineTo(-2, 2.2);
+  ctx.lineTo(-9, 3.4);
+  ctx.lineTo(-9, 1.5);
+  ctx.lineTo(-2.2, -2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
   ctx.restore();
 }
 
+const R = COLORS[0];
+const G = COLORS[1];
+const B = COLORS[2];
+const Y = COLORS[3];
+
+function drawOuterEnds(ctx) {
+  [[260, B], [300, G], [340, R], [380, Y], [420, B]].forEach(([x, color]) => {
+    fillStrokeRect(ctx, x, OCT.t, 40, 62, color);
+    spot(ctx, x + 20, OCT.t + 31, 7);
+  });
+  [[260, R], [300, G], [340, B], [380, Y], [420, R]].forEach(([x, color]) => {
+    fillStrokeRect(ctx, x, OCT.b - 62, 40, 62, color);
+    spot(ctx, x + 20, OCT.b - 31, 7);
+  });
+  [[260, Y], [300, R], [340, G], [380, B], [420, Y]].forEach(([y, color]) => {
+    fillStrokeRect(ctx, OCT.l, y, 62, 40, color);
+    spot(ctx, OCT.l + 31, y + 20, 7);
+  });
+  [[260, G], [300, R], [340, Y], [380, B], [420, G]].forEach(([y, color]) => {
+    fillStrokeRect(ctx, OCT.r - 62, y, 62, 40, color);
+    spot(ctx, OCT.r - 31, y + 20, 7);
+  });
+}
+
+function drawArmSides(ctx) {
+  const rows = [158, 192, 226];
+  rows.forEach((y, i) => {
+    fillStrokeRect(ctx, 248, y, 80, 34, [R, G, B][i]);
+    spot(ctx, 288, y + 17, 7);
+    fillStrokeRect(ctx, 392, y, 80, 34, [R, Y, B][i]);
+    spot(ctx, 432, y + 17, 7);
+    const by = 720 - y - 34;
+    fillStrokeRect(ctx, 248, by, 80, 34, [G, B, Y][i]);
+    spot(ctx, 288, by + 17, 7);
+    fillStrokeRect(ctx, 392, by, 80, 34, [Y, B, G][i]);
+    spot(ctx, 432, by + 17, 7);
+  });
+  const cols = [158, 192, 226];
+  cols.forEach((x, i) => {
+    fillStrokeRect(ctx, x, 248, 34, 80, [Y, B, R][i]);
+    spot(ctx, x + 17, 288, 7);
+    fillStrokeRect(ctx, x, 392, 34, 80, [Y, G, B][i]);
+    spot(ctx, x + 17, 432, 7);
+    const rx = 720 - x - 34;
+    fillStrokeRect(ctx, rx, 248, 34, 80, [G, R, Y][i]);
+    spot(ctx, rx + 17, 288, 7);
+    fillStrokeRect(ctx, rx, 392, 34, 80, [B, G, R][i]);
+    spot(ctx, rx + 17, 432, 7);
+  });
+}
+
+function drawHomeStrip(ctx, side) {
+  const color = COLORS[side];
+  const strips = [
+    { x: 340, y: 96, w: 40, h: 206 },
+    { x: 96, y: 340, w: 206, h: 40 },
+    { x: 340, y: 418, w: 40, h: 206 },
+    { x: 418, y: 340, w: 206, h: 40 },
+  ];
+  const s = strips[side];
+  ctx.fillStyle = color.hex;
+  ctx.fillRect(s.x, s.y, s.w, s.h);
+  ctx.strokeStyle = color.deep;
+  ctx.lineWidth = 1.2;
+  ctx.strokeRect(s.x + 0.5, s.y + 0.5, s.w - 1, s.h - 1);
+  spot(ctx, [360, 127, 360, 593][side], [127, 360, 593, 360][side], 7);
+  HOME[side].forEach(([r, c]) => {
+    const p = pointOf(r, c);
+    spot(ctx, p.x, p.y, 7);
+  });
+  ctx.fillStyle = color.hex;
+  ctx.beginPath();
+  if (side === 0) {
+    ctx.moveTo(328, 302);
+    ctx.lineTo(392, 302);
+    ctx.lineTo(360, 324);
+  } else if (side === 1) {
+    ctx.moveTo(302, 328);
+    ctx.lineTo(302, 392);
+    ctx.lineTo(324, 360);
+  } else if (side === 2) {
+    ctx.moveTo(328, 418);
+    ctx.lineTo(392, 418);
+    ctx.lineTo(360, 396);
+  } else {
+    ctx.moveTo(418, 328);
+    ctx.lineTo(418, 392);
+    ctx.lineTo(396, 360);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = color.deep;
+  ctx.stroke();
+  const arrowSpot = [[360, 312], [312, 360], [360, 408], [408, 360]][side];
+  spot(ctx, arrowSpot[0], arrowSpot[1], 6.5);
+}
+
 function drawCenter(ctx) {
-  const { step } = metrics();
-  const mid = pointOf(7, 7);
-  const diamond = step * 1.12;
+  const d = 38;
   const wedges = [
-    [COLORS[0], [0, -diamond], [diamond, 0]],
-    [COLORS[3], [diamond, 0], [0, diamond]],
-    [COLORS[2], [0, diamond], [-diamond, 0]],
-    [COLORS[1], [-diamond, 0], [0, -diamond]],
+    [R, [0, -d], [d, 0]],
+    [Y, [d, 0], [0, d]],
+    [B, [0, d], [-d, 0]],
+    [G, [-d, 0], [0, -d]],
   ];
   wedges.forEach(([color, a, b]) => {
     ctx.beginPath();
-    ctx.moveTo(mid.x, mid.y);
-    ctx.lineTo(mid.x + a[0], mid.y + a[1]);
-    ctx.lineTo(mid.x + b[0], mid.y + b[1]);
+    ctx.moveTo(CX, CY);
+    ctx.lineTo(CX + a[0], CY + a[1]);
+    ctx.lineTo(CX + b[0], CY + b[1]);
     ctx.closePath();
     ctx.fillStyle = color.hex;
     ctx.fill();
   });
   ctx.beginPath();
-  ctx.moveTo(mid.x, mid.y - diamond);
-  ctx.lineTo(mid.x + diamond, mid.y);
-  ctx.lineTo(mid.x, mid.y + diamond);
-  ctx.lineTo(mid.x - diamond, mid.y);
+  ctx.moveTo(CX, CY - d);
+  ctx.lineTo(CX + d, CY);
+  ctx.lineTo(CX, CY + d);
+  ctx.lineTo(CX - d, CY);
   ctx.closePath();
   ctx.strokeStyle = '#222';
   ctx.lineWidth = 1.4;
   ctx.stroke();
 }
 
+function drawCornerClusters(ctx) {
+  ctx.save();
+  octagonPath(ctx);
+  ctx.clip();
+
+  // TL joins the top arm to the left arm along the diagonal cut.
+  fillStrokeRect(ctx, 140, 140, 108, 108, G);
+  drawTriangle(ctx, [
+    { x: 156, y: 156 }, { x: 216, y: 96 }, { x: 216, y: 156 },
+  ], Y);
+  drawTriangle(ctx, [
+    { x: 96, y: 216 }, { x: 156, y: 156 }, { x: 156, y: 216 },
+  ], B);
+  fillStrokeRect(ctx, 216, 96, 44, 62, Y);
+  drawGlyph(ctx, 232, 112, Math.PI);
+  fillStrokeRect(ctx, 176, 140, 40, 36, R);
+  spot(ctx, 196, 158, 6);
+  fillStrokeRect(ctx, 216, 140, 32, 36, G);
+  spot(ctx, 232, 158, 6);
+  fillStrokeRect(ctx, 140, 176, 36, 40, B);
+  spot(ctx, 158, 196, 6);
+  fillStrokeRect(ctx, 176, 176, 40, 40, G);
+  spot(ctx, 196, 196, 6);
+  fillStrokeRect(ctx, 216, 176, 32, 40, R);
+  spot(ctx, 232, 196, 6);
+  fillStrokeRect(ctx, 96, 216, 62, 44, B);
+  drawGlyph(ctx, 112, 232, -Math.PI / 2);
+  fillStrokeRect(ctx, 140, 216, 36, 32, Y);
+  spot(ctx, 158, 232, 6);
+  fillStrokeRect(ctx, 176, 216, 40, 32, G);
+  spot(ctx, 196, 232, 6);
+  fillStrokeRect(ctx, 216, 216, 32, 32, B);
+  spot(ctx, 232, 232, 6);
+  drawTriangle(ctx, [
+    { x: 140, y: 248 }, { x: 176, y: 248 }, { x: 158, y: 270 },
+  ], Y);
+  spot(ctx, 158, 256, 5);
+
+  // TR
+  fillStrokeRect(ctx, 472, 140, 108, 108, Y);
+  drawTriangle(ctx, [
+    { x: 504, y: 96 }, { x: 564, y: 156 }, { x: 504, y: 156 },
+  ], G);
+  drawTriangle(ctx, [
+    { x: 564, y: 156 }, { x: 624, y: 216 }, { x: 564, y: 216 },
+  ], B);
+  fillStrokeRect(ctx, 460, 96, 44, 62, G);
+  drawGlyph(ctx, 488, 112, Math.PI);
+  fillStrokeRect(ctx, 472, 140, 32, 36, R);
+  spot(ctx, 488, 158, 6);
+  fillStrokeRect(ctx, 504, 140, 40, 36, Y);
+  spot(ctx, 524, 158, 6);
+  fillStrokeRect(ctx, 472, 176, 32, 40, B);
+  spot(ctx, 488, 196, 6);
+  fillStrokeRect(ctx, 504, 176, 40, 40, G);
+  spot(ctx, 524, 196, 6);
+  fillStrokeRect(ctx, 544, 176, 36, 40, R);
+  spot(ctx, 562, 196, 6);
+  fillStrokeRect(ctx, 562, 216, 62, 44, B);
+  drawGlyph(ctx, 608, 232, Math.PI / 2);
+  fillStrokeRect(ctx, 472, 216, 32, 32, G);
+  spot(ctx, 488, 232, 6);
+  fillStrokeRect(ctx, 504, 216, 40, 32, R);
+  spot(ctx, 524, 232, 6);
+  fillStrokeRect(ctx, 544, 216, 36, 32, Y);
+  spot(ctx, 562, 232, 6);
+  drawTriangle(ctx, [
+    { x: 544, y: 248 }, { x: 580, y: 248 }, { x: 562, y: 270 },
+  ], B);
+  spot(ctx, 562, 256, 5);
+
+  // BL
+  fillStrokeRect(ctx, 140, 472, 108, 108, B);
+  drawTriangle(ctx, [
+    { x: 156, y: 564 }, { x: 216, y: 624 }, { x: 216, y: 564 },
+  ], Y);
+  drawTriangle(ctx, [
+    { x: 96, y: 504 }, { x: 156, y: 504 }, { x: 156, y: 564 },
+  ], R);
+  fillStrokeRect(ctx, 216, 562, 44, 62, Y);
+  drawGlyph(ctx, 232, 608, 0);
+  fillStrokeRect(ctx, 176, 544, 40, 36, B);
+  spot(ctx, 196, 562, 6);
+  fillStrokeRect(ctx, 216, 544, 32, 36, G);
+  spot(ctx, 232, 562, 6);
+  fillStrokeRect(ctx, 140, 504, 36, 40, Y);
+  spot(ctx, 158, 524, 6);
+  fillStrokeRect(ctx, 176, 504, 40, 40, G);
+  spot(ctx, 196, 524, 6);
+  fillStrokeRect(ctx, 216, 504, 32, 40, B);
+  spot(ctx, 232, 524, 6);
+  fillStrokeRect(ctx, 96, 460, 62, 44, R);
+  drawGlyph(ctx, 112, 488, -Math.PI / 2);
+  fillStrokeRect(ctx, 140, 472, 36, 32, R);
+  spot(ctx, 158, 488, 6);
+  fillStrokeRect(ctx, 176, 472, 40, 32, G);
+  spot(ctx, 196, 488, 6);
+  fillStrokeRect(ctx, 216, 472, 32, 32, Y);
+  spot(ctx, 232, 488, 6);
+  drawTriangle(ctx, [
+    { x: 140, y: 472 }, { x: 176, y: 472 }, { x: 158, y: 450 },
+  ], R);
+  spot(ctx, 158, 464, 5);
+
+  // BR
+  fillStrokeRect(ctx, 472, 472, 108, 108, R);
+  drawTriangle(ctx, [
+    { x: 504, y: 624 }, { x: 564, y: 564 }, { x: 504, y: 564 },
+  ], G);
+  drawTriangle(ctx, [
+    { x: 564, y: 504 }, { x: 624, y: 504 }, { x: 564, y: 564 },
+  ], R);
+  fillStrokeRect(ctx, 460, 562, 44, 62, G);
+  drawGlyph(ctx, 488, 608, 0);
+  fillStrokeRect(ctx, 472, 544, 32, 36, Y);
+  spot(ctx, 488, 562, 6);
+  fillStrokeRect(ctx, 504, 544, 40, 36, B);
+  spot(ctx, 524, 562, 6);
+  fillStrokeRect(ctx, 472, 504, 32, 40, R);
+  spot(ctx, 488, 524, 6);
+  fillStrokeRect(ctx, 504, 504, 40, 40, G);
+  spot(ctx, 524, 524, 6);
+  fillStrokeRect(ctx, 544, 504, 36, 40, Y);
+  spot(ctx, 562, 524, 6);
+  fillStrokeRect(ctx, 562, 460, 62, 44, R);
+  drawGlyph(ctx, 608, 488, Math.PI / 2);
+  fillStrokeRect(ctx, 472, 472, 32, 32, B);
+  spot(ctx, 488, 488, 6);
+  fillStrokeRect(ctx, 504, 472, 40, 32, G);
+  spot(ctx, 524, 488, 6);
+  fillStrokeRect(ctx, 544, 472, 36, 32, R);
+  spot(ctx, 562, 488, 6);
+  drawTriangle(ctx, [
+    { x: 544, y: 472 }, { x: 580, y: 472 }, { x: 562, y: 450 },
+  ], G);
+  spot(ctx, 562, 464, 5);
+
+  ctx.restore();
+}
+
+function drawFlightMarks(ctx) {
+  const marks = [
+    { color: Y, x1: 214, y1: 300, x2: 312, y2: 300 },
+    { color: Y, x1: 236, y1: 312, x2: 236, y2: 268 },
+    { color: G, x1: 506, y1: 300, x2: 408, y2: 300 },
+    { color: G, x1: 484, y1: 268, x2: 484, y2: 312 },
+    { color: R, x1: 312, y1: 420, x2: 214, y2: 420 },
+    { color: R, x1: 236, y1: 408, x2: 236, y2: 452 },
+    { color: B, x1: 408, y1: 420, x2: 506, y2: 420 },
+    { color: B, x1: 484, y1: 452, x2: 484, y2: 408 },
+  ];
+  marks.forEach((mark) => {
+    const ang = Math.atan2(mark.y2 - mark.y1, mark.x2 - mark.x1);
+    ctx.save();
+    ctx.strokeStyle = mark.color.deep;
+    ctx.fillStyle = mark.color.deep;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(mark.x1, mark.y1);
+    ctx.lineTo(mark.x2, mark.y2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.translate(mark.x2, mark.y2);
+    ctx.rotate(ang);
+    ctx.beginPath();
+    ctx.moveTo(7, 0);
+    ctx.lineTo(-3, 4);
+    ctx.lineTo(-3, -4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  });
+}
+
+function hangarBox(side) {
+  const a = pointOf(...coordOf(side, -1, 0));
+  const b = pointOf(...coordOf(side, -1, 3));
+  const pad = 12;
+  const x = Math.min(a.x, b.x) - pad;
+  const y = Math.min(a.y, b.y) - pad;
+  return { x, y, size: Math.abs(b.x - a.x) + pad * 2 };
+}
+
+function drawHangar(ctx, game, side) {
+  const color = COLORS[side];
+  const box = hangarBox(side);
+  ctx.fillStyle = '#fff';
+  roundRect(ctx, box.x, box.y, box.size, box.size, 6);
+  ctx.fill();
+  ctx.strokeStyle = color.deep;
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  for (let i = 0; i < 4; i += 1) {
+    const [r, c] = coordOf(side, -1, i);
+    const p = pointOf(r, c);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 8, 0, Math.PI * 2);
+    ctx.fillStyle = color.hex;
+    ctx.fill();
+    if (game.planes[side][i].progress >= FINISH) {
+      ctx.fillStyle = '#fff';
+      ctx.font = '700 9px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('至', p.x, p.y + 0.5);
+      ctx.textBaseline = 'alphabetic';
+    }
+  }
+}
+
 export function drawBoard(ctx, game, view) {
-  const { step } = metrics();
   ctx.clearRect(0, 0, VIEW, VIEW);
   ctx.fillStyle = '#fff';
   ctx.fillRect(0, 0, VIEW, VIEW);
 
-  drawOctagon(ctx);
+  octagonPath(ctx);
+  ctx.fillStyle = '#fff';
+  ctx.fill();
+  ctx.strokeStyle = '#222';
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
 
   game.active.forEach((side) => drawHangar(ctx, game, side));
 
-  for (let i = 0; i < 52; i += 1) {
-    const [r, c] = TRACK[i];
-    drawPackedCell(ctx, r, c, COLORS[cellColor(i)]);
-  }
-
-  game.active.forEach((side) => drawHomeLane(ctx, side));
+  ctx.save();
+  octagonPath(ctx);
+  ctx.clip();
+  drawOuterEnds(ctx);
+  drawArmSides(ctx);
+  drawCornerClusters(ctx);
+  [0, 1, 2, 3].forEach((side) => drawHomeStrip(ctx, side));
   drawCenter(ctx);
-  ['tl', 'tr', 'bl', 'br'].forEach((corner) => drawCornerCut(ctx, corner));
-  game.active.forEach((side) => drawTakeoff(ctx, side));
+  drawFlightMarks(ctx);
+  ctx.restore();
+
   octagonPath(ctx);
   ctx.strokeStyle = '#222';
   ctx.lineWidth = 2.2;
   ctx.stroke();
 
   const legal = new Set(view.legal || []);
-  const planeScale = Math.max(0.3, step / 108);
+  const planeScale = 0.3;
   game.active.forEach((side) => {
     game.planes[side].forEach((plane, index) => {
       if (plane.progress >= FINISH) return;
@@ -436,7 +587,7 @@ export function drawBoard(ctx, game, view) {
       const glow = side === game.turn && legal.has(index);
       if (glow) {
         ctx.beginPath();
-        ctx.arc(p.x, p.y, step * 0.34, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, 12, 0, Math.PI * 2);
         ctx.strokeStyle = '#f0c14a';
         ctx.lineWidth = 2.2;
         ctx.stroke();
