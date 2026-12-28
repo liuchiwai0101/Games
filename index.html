@@ -61,7 +61,7 @@
         font-weight: 400;
         letter-spacing: 0.14em;
       }
-      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 12px; }
       .game {
         display: grid;
         grid-template-columns: 52px 1fr;
@@ -87,7 +87,7 @@
       .mark { width: 52px; height: 52px; }
       .mark path, .mark circle, .mark rect { fill: none; stroke: var(--gold); stroke-width: 3.5; stroke-linecap: round; }
       .group.mi .mark path, .group.mi .mark circle, .group.mi .mark rect { stroke: var(--paper); }
-      .group.jie .mark path, .group.jie .mark circle { stroke: var(--jade); }
+      .group.jie .mark path, .group.jie .mark circle, .group.jie .mark rect { stroke: var(--jade); }
       .group.da .mark path, .group.da .mark rect { stroke: var(--alert); }
       h3 { margin: 0 0 4px; font-family: "ZCOOL XiaoWei", serif; font-size: 26px; font-weight: 400; letter-spacing: 0.08em; }
       .game p { margin: 0; color: var(--muted); line-height: 1.5; }
@@ -99,7 +99,7 @@
   <body>
     <p class="eyebrow">GAMES</p>
     <h1>遊戲</h1>
-    <p class="lead">十三款。打開就能玩。</p>
+    <p class="lead">十九款。打開就能玩。</p>
     <div class="tools">
       <nav class="jump" aria-label="分類">
         <a href="#qi">棋</a>
@@ -129,6 +129,14 @@
         <a class="game" href="xiangqi/" data-find="中國象棋 xiangqi chess">
           <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 14 H50 V50 H14 Z M14 32 H50 M32 14 V50" /></svg>
           <span><h3>中國象棋</h3><p>楚河漢界。紅方先走。</p></span>
+        </a>
+        <a class="game" href="tiaoqi/" data-find="跳棋 chinese checkers tiaoqi">
+          <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="14" r="5" /><circle cx="18" cy="26" r="5" /><circle cx="46" cy="26" r="5" /><circle cx="18" cy="42" r="5" /><circle cx="46" cy="42" r="5" /><circle cx="32" cy="54" r="5" /></svg>
+          <span><h3>跳棋</h3><p>隔子跳、連跳，十珠先入對營。</p></span>
+        </a>
+        <a class="game" href="feixing/" data-find="飛行棋 aeroplane chess ludo feixing">
+          <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 10 L38 28 H54 L40 36 L46 54 L32 44 L18 54 L24 36 L10 28 H26 Z" /></svg>
+          <span><h3>飛行棋</h3><p>擲骰起飛，四機先回終點。</p></span>
         </a>
       </div>
     </section>
@@ -160,6 +168,14 @@
           <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 12 H52 V52 H12 Z M25 12 V52 M39 12 V52 M12 25 H52 M12 39 H52" /></svg>
           <span><h3>數獨</h3><p>每列、每行、每宮都是一到九。</p></span>
         </a>
+        <a class="game" href="tuixiangzi/" data-find="推箱子 sokoban tuixiangzi">
+          <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="16" width="22" height="22" /><circle cx="44" cy="44" r="8" /><path d="M18 48 H36" /></svg>
+          <span><h3>推箱子</h3><p>把木箱推到金印上。只推不拉。</p></span>
+        </a>
+        <a class="game" href="jiyi/" data-find="記憶翻牌 memory match jiyi">
+          <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M16 14 H36 V50 H16 Z M28 18 H48 V54 H28 Z" /></svg>
+          <span><h3>記憶翻牌</h3><p>翻開兩張，相同的留下。</p></span>
+        </a>
       </div>
     </section>
 
@@ -173,6 +189,14 @@
         <a class="game" href="pozhuang/" data-find="破磚 brick pozhuang">
           <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M12 18 H28 M36 18 H52 M12 30 H24 M40 30 H52 M18 46 H46" /><circle cx="32" cy="40" r="3" /></svg>
           <span><h3>破磚</h3><p>接住彈珠，把磚打完。</p></span>
+        </a>
+        <a class="game" href="eluosi/" data-find="俄羅斯方塊 tetris eluosi">
+          <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="26" y="10" width="12" height="12" /><rect x="14" y="22" width="12" height="12" /><rect x="26" y="22" width="12" height="12" /><rect x="38" y="22" width="12" height="12" /><rect x="26" y="34" width="12" height="12" /></svg>
+          <span><h3>俄羅斯方塊</h3><p>移動旋轉落下，消掉整行。</p></span>
+        </a>
+        <a class="game" href="paopao/" data-find="泡泡龍 bubble shooter paopao">
+          <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="24" cy="24" r="10" /><circle cx="42" cy="28" r="10" /><circle cx="32" cy="44" r="10" /></svg>
+          <span><h3>泡泡龍</h3><p>瞄準射出，三顆同色就破。</p></span>
         </a>
       </div>
     </section>
