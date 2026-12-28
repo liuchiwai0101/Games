@@ -20,6 +20,7 @@ const liveEl = document.querySelector('#live');
 const muteBtn = document.querySelector('#mute');
 const resetBtn = document.querySelector('#reset');
 const diceBtn = document.querySelector('#dice');
+const dieFaceEl = document.querySelector('#dieFace');
 const plyEl = document.querySelector('#ply');
 const turnLabel = document.querySelector('#turnLabel');
 const homesEl = document.querySelector('#homes');
@@ -71,6 +72,14 @@ function paintHud() {
   )).join('');
   diceBtn.disabled = phase !== 'play' || busy || game.winner >= 0 || game.rolled || !humanTurn();
   diceBtn.textContent = game.rolled ? '選飛機' : '擲骰';
+  paintDie();
+}
+
+function paintDie() {
+  const face = game.dice || diceFace || 1;
+  dieFaceEl.dataset.face = String(face);
+  dieFaceEl.classList.toggle('is-spin', Boolean(busy && !game.rolled && diceSpin));
+  dieFaceEl.setAttribute('aria-label', `骰子 ${face}`);
 }
 
 function showVeil(kind) {
@@ -124,10 +133,12 @@ function frame(now) {
   drawBoard(ctx, game, {
     legal: phase === 'play' && humanTurn() && !busy ? legalPlanes(game) : [],
     mover,
-    diceFace: game.dice || diceFace,
-    diceSpin: busy && !game.rolled ? diceSpin : 0,
     bursts,
   });
+  if (busy && !game.rolled && diceSpin) {
+    dieFaceEl.dataset.face = String(1 + (Math.floor(diceSpin * 8) % 6));
+    dieFaceEl.classList.add('is-spin');
+  }
   raf = requestAnimationFrame(frame);
 }
 

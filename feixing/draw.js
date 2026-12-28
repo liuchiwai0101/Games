@@ -3,7 +3,7 @@ import {
 } from './game.js';
 
 export const VIEW = 720;
-const PAD = 26;
+const PAD = 22;
 const GRID = 15;
 
 export function metrics() {
@@ -19,7 +19,7 @@ export function pointOf(r, c) {
 export function hitPlane(game, x, y) {
   const { step } = metrics();
   let best = -1;
-  let bestD = step * 0.55;
+  let bestD = step * 0.62;
   const seen = [];
   game.active.forEach((side) => {
     game.planes[side].forEach((plane, index) => {
@@ -99,71 +99,181 @@ function drawPlane(ctx, x, y, color, scale, tilt, glow) {
   ctx.fillStyle = enamel;
   body();
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.35)';
-  ctx.lineWidth = 0.8;
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+  ctx.lineWidth = 0.9;
   ctx.stroke();
-  ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  ctx.fillStyle = 'rgba(255,255,255,0.78)';
   ctx.beginPath();
   ctx.ellipse(-1.2, -6.2, 1.6, 3.4, -0.25, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }
 
-function drawDie(ctx, x, y, value, spin) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(spin);
-  roundRect(ctx, -26, -26, 52, 52, 11);
-  const g = ctx.createLinearGradient(-26, -26, 26, 26);
-  g.addColorStop(0, '#fffaf1');
-  g.addColorStop(1, '#e4d0a0');
-  ctx.fillStyle = g;
-  ctx.fill();
-  ctx.strokeStyle = '#8a6810';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  const pips = {
-    1: [[0, 0]],
-    2: [[-11, -11], [11, 11]],
-    3: [[-11, -11], [0, 0], [11, 11]],
-    4: [[-11, -11], [11, -11], [-11, 11], [11, 11]],
-    5: [[-11, -11], [11, -11], [0, 0], [-11, 11], [11, 11]],
-    6: [[-11, -11], [11, -11], [-11, 0], [11, 0], [-11, 11], [11, 11]],
-  };
-  ctx.fillStyle = '#8d221c';
-  (pips[value] || pips[1]).forEach(([px, py]) => {
-    ctx.beginPath();
-    ctx.arc(px, py, 3.8, 0, Math.PI * 2);
-    ctx.fill();
-  });
-  ctx.restore();
-}
-
-function tile(ctx, r, c, color, ring) {
+function circuitPad(ctx, r, c, color, kind) {
   const { step } = metrics();
   const p = pointOf(r, c);
-  const s = step * 0.86;
-  roundRect(ctx, p.x - s / 2, p.y - s / 2, s, s, 6);
+  const radius = kind === 'start' ? step * 0.4 : step * 0.34;
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, radius + 1.6, 0, Math.PI * 2);
+  ctx.fillStyle = '#f4ead4';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
   ctx.fillStyle = color.hex;
   ctx.fill();
-  ctx.strokeStyle = 'rgba(40, 24, 10, 0.18)';
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(40, 24, 10, 0.28)';
+  ctx.lineWidth = 1.2;
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(p.x, p.y, step * 0.22, 0, Math.PI * 2);
+  ctx.arc(p.x, p.y, radius * 0.42, 0, Math.PI * 2);
   ctx.fillStyle = '#fffaf1';
   ctx.fill();
-  if (ring) {
+  if (kind === 'start') {
     ctx.strokeStyle = '#fff4cc';
-    ctx.lineWidth = 2.2;
+    ctx.lineWidth = 2.6;
     ctx.beginPath();
-    ctx.arc(p.x, p.y, step * 0.4, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, radius + 3.2, 0, Math.PI * 2);
     ctx.stroke();
+    ctx.fillStyle = color.deep;
+    ctx.font = `700 ${Math.max(9, step * 0.22)}px "Noto Sans TC", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('起', p.x, p.y + 0.5);
+    ctx.textBaseline = 'alphabetic';
+  } else if (kind === 'flight') {
+    ctx.strokeStyle = color.deep;
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([3, 2]);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, radius + 2.4, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
   }
 }
 
-export function drawBoard(ctx, game, view) {
+function homeTile(ctx, r, c, color, inward) {
+  const { step } = metrics();
+  const p = pointOf(r, c);
+  const w = step * 0.78;
+  const h = step * 0.62;
+  roundRect(ctx, p.x - w / 2, p.y - h / 2, w, h, 5);
+  ctx.fillStyle = color.hex;
+  ctx.fill();
+  ctx.strokeStyle = color.deep;
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(inward);
+  ctx.fillStyle = 'rgba(255,250,241,0.92)';
+  ctx.beginPath();
+  ctx.moveTo(step * 0.16, 0);
+  ctx.lineTo(-step * 0.08, step * 0.1);
+  ctx.lineTo(-step * 0.08, -step * 0.1);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function hangarBox(hangar) {
   const { pad, step } = metrics();
+  return {
+    x: pad + hangar.c * step + 4,
+    y: pad + hangar.r * step + 4,
+    size: step * 6 - 8,
+  };
+}
+
+function takeoffAnchor(side) {
+  const hangar = HANGARS[side];
+  const box = hangarBox(hangar);
+  const start = TRACK[START[side]];
+  const dest = pointOf(start[0], start[1]);
+  const from = {
+    0: { x: box.x + 10, y: box.y + box.size - 16 },
+    1: { x: box.x + box.size - 16, y: box.y + box.size - 10 },
+    2: { x: box.x + box.size - 10, y: box.y + 16 },
+    3: { x: box.x + 16, y: box.y + 10 },
+  }[side];
+  return { from, dest };
+}
+
+function drawTakeoff(ctx, side) {
+  const color = COLORS[side];
+  const { from, dest } = takeoffAnchor(side);
+  const ang = Math.atan2(dest.y - from.y, dest.x - from.x);
+  const tipX = dest.x - Math.cos(ang) * 18;
+  const tipY = dest.y - Math.sin(ang) * 18;
+  ctx.save();
+  ctx.strokeStyle = color.deep;
+  ctx.fillStyle = color.hex;
+  ctx.lineWidth = 7;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(from.x, from.y);
+  ctx.lineTo(tipX, tipY);
+  ctx.stroke();
+  ctx.strokeStyle = '#fff6d8';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(from.x, from.y);
+  ctx.lineTo(tipX, tipY);
+  ctx.stroke();
+  ctx.translate(tipX, tipY);
+  ctx.rotate(ang);
+  ctx.fillStyle = color.deep;
+  ctx.beginPath();
+  ctx.moveTo(11, 0);
+  ctx.lineTo(-5, 7);
+  ctx.lineTo(-5, -7);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawCircuitBed(ctx) {
+  const { step } = metrics();
+  ctx.beginPath();
+  TRACK.forEach(([r, c], index) => {
+    const p = pointOf(r, c);
+    if (index === 0) ctx.moveTo(p.x, p.y);
+    else ctx.lineTo(p.x, p.y);
+  });
+  ctx.closePath();
+  ctx.strokeStyle = '#e2d0a8';
+  ctx.lineWidth = step * 0.78;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(138, 104, 16, 0.28)';
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+}
+
+function drawHomeLane(ctx, side) {
+  const color = COLORS[side];
+  const lane = HOME[side];
+  const first = pointOf(lane[0][0], lane[0][1]);
+  const last = pointOf(lane[5][0], lane[5][1]);
+  const { step } = metrics();
+  ctx.save();
+  ctx.strokeStyle = color.soft;
+  ctx.lineWidth = step * 0.86;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(first.x, first.y);
+  ctx.lineTo(last.x, last.y);
+  ctx.stroke();
+  ctx.strokeStyle = color.hex;
+  ctx.lineWidth = step * 0.7;
+  ctx.stroke();
+  ctx.restore();
+  const inward = Math.atan2(last.y - first.y, last.x - first.x);
+  lane.forEach(([r, c]) => homeTile(ctx, r, c, color, inward));
+}
+
+export function drawBoard(ctx, game, view) {
+  const { step } = metrics();
   ctx.clearRect(0, 0, VIEW, VIEW);
 
   const rim = ctx.createLinearGradient(0, 0, VIEW, VIEW);
@@ -186,33 +296,34 @@ export function drawBoard(ctx, game, view) {
   HANGARS.forEach((hangar, side) => {
     if (!game.active.includes(side)) return;
     const color = COLORS[side];
-    const x = pad + hangar.c * step + 5;
-    const y = pad + hangar.r * step + 5;
-    const size = step * 6 - 10;
-    const wash = ctx.createLinearGradient(x, y, x + size, y + size);
+    const box = hangarBox(hangar);
+    const wash = ctx.createLinearGradient(box.x, box.y, box.x + box.size, box.y + box.size);
     wash.addColorStop(0, color.soft);
     wash.addColorStop(1, color.hex);
     ctx.fillStyle = wash;
-    roundRect(ctx, x, y, size, size, 16);
+    roundRect(ctx, box.x, box.y, box.size, box.size, 16);
     ctx.fill();
     ctx.strokeStyle = color.deep;
     ctx.lineWidth = 2;
     ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,0.2)';
-    roundRect(ctx, x + 8, y + 8, size - 16, size - 16, 12);
+    ctx.fillStyle = 'rgba(255,255,255,0.18)';
+    roundRect(ctx, box.x + 8, box.y + 8, box.size - 16, box.size - 16, 12);
     ctx.fill();
     ctx.fillStyle = color.deep;
     ctx.font = '700 14px "Noto Sans TC", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`${color.name}機場`, x + size / 2, y + 22);
+    ctx.fillText(`${color.name}機場`, box.x + box.size / 2, box.y + 22);
     for (let i = 0; i < 4; i += 1) {
       const done = game.planes[side][i].progress >= FINISH;
       const [r, c] = coordOf(side, -1, i);
       const p = pointOf(r, c);
       ctx.beginPath();
-      ctx.arc(p.x, p.y, step * 0.38, 0, Math.PI * 2);
-      ctx.fillStyle = done ? 'rgba(255,255,255,0.35)' : 'rgba(255,250,241,0.88)';
+      ctx.arc(p.x, p.y, step * 0.4, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,250,241,0.55)';
       ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
       if (done) {
         ctx.fillStyle = color.deep;
         ctx.font = '700 12px "ZCOOL XiaoWei", serif';
@@ -221,13 +332,23 @@ export function drawBoard(ctx, game, view) {
     }
   });
 
+  drawCircuitBed(ctx);
+
+  game.active.forEach((side) => drawTakeoff(ctx, side));
+
+  const startSet = new Set(START);
+  const flightSet = new Set(game.active.map((side) => TRACK.findIndex((cell) => (
+    cell[0] === flightOf(side).from[0] && cell[1] === flightOf(side).from[1]
+  ))));
+
   for (let i = 0; i < 52; i += 1) {
     const [r, c] = TRACK[i];
-    tile(ctx, r, c, COLORS[cellColor(i)], START.includes(i));
+    const kind = startSet.has(i) ? 'start' : flightSet.has(i) ? 'flight' : 'track';
+    circuitPad(ctx, r, c, COLORS[cellColor(i)], kind);
   }
 
   game.active.forEach((side) => {
-    HOME[side].forEach(([r, c]) => tile(ctx, r, c, COLORS[side], false));
+    drawHomeLane(ctx, side);
     const flight = flightOf(side);
     const a = pointOf(flight.from[0], flight.from[1]);
     const b = pointOf(flight.to[0], flight.to[1]);
@@ -284,6 +405,7 @@ export function drawBoard(ctx, game, view) {
   ctx.textBaseline = 'alphabetic';
 
   const legal = new Set(view.legal || []);
+  const planeScale = Math.max(0.72, step / 50);
   game.active.forEach((side) => {
     game.planes[side].forEach((plane, index) => {
       if (plane.progress >= FINISH) return;
@@ -294,22 +416,20 @@ export function drawBoard(ctx, game, view) {
       const glow = side === game.turn && legal.has(index);
       if (glow) {
         ctx.beginPath();
-        ctx.arc(p.x, p.y, step * 0.46, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, step * 0.48, 0, Math.PI * 2);
         ctx.strokeStyle = '#fff4c8';
         ctx.lineWidth = 2.4;
         ctx.stroke();
       }
       const tilt = [-0.15, 1.35, 2.9, -1.7][side];
-      drawPlane(ctx, p.x, p.y, COLORS[side], 0.78, tilt, glow);
+      drawPlane(ctx, p.x, p.y, COLORS[side], planeScale, tilt, glow);
     });
   });
 
   if (view.mover) {
     const p = pointOf(view.mover.coord[0], view.mover.coord[1]);
-    drawPlane(ctx, p.x, p.y - (view.mover.lift || 0), COLORS[view.mover.side], 0.86, 0, true);
+    drawPlane(ctx, p.x, p.y - (view.mover.lift || 0), COLORS[view.mover.side], planeScale + 0.08, 0, true);
   }
-
-  if (view.diceFace) drawDie(ctx, VIEW - 54, VIEW - 54, view.diceFace, view.diceSpin || 0);
 
   (view.bursts || []).forEach((burst) => {
     ctx.beginPath();
