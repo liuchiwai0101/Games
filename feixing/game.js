@@ -8,34 +8,38 @@ export const COLORS = [
 export const TRACK = (() => {
   const cells = [];
   const add = (r, c) => cells.push([r, c]);
-  for (let r = 3; r <= 14; r += 1) add(r, 16);
-  add(16, 16);
-  for (let c = 14; c >= 3; c -= 1) add(16, c);
-  add(16, 2);
-  for (let r = 14; r >= 3; r -= 1) add(r, 2);
-  add(2, 2);
-  for (let c = 3; c <= 14; c += 1) add(2, c);
-  add(2, 16);
+  add(0, 6); add(0, 7); add(0, 8);
+  for (let r = 1; r <= 5; r += 1) add(r, 8);
+  for (let c = 9; c <= 14; c += 1) add(6, c);
+  add(7, 14); add(8, 14);
+  for (let c = 13; c >= 9; c -= 1) add(8, c);
+  for (let r = 9; r <= 14; r += 1) add(r, 8);
+  add(14, 7); add(14, 6);
+  for (let r = 13; r >= 9; r -= 1) add(r, 6);
+  for (let c = 5; c >= 0; c -= 1) add(8, c);
+  add(7, 0); add(6, 0);
+  for (let c = 1; c <= 5; c += 1) add(6, c);
+  for (let r = 5; r >= 1; r -= 1) add(r, 6);
   return cells;
 })();
 
-export const START = [0, 39, 26, 13];
+export const START = [3, 42, 29, 16];
 export const FINISH = 57;
 export const HOME_LEN = 6;
-export const CENTER = [9, 9];
+export const CENTER = [7, 7];
 
 export const HANGARS = [
-  { r: 0, c: 17 },
-  { r: 0, c: 0 },
-  { r: 17, c: 0 },
-  { r: 17, c: 17 },
+  { r: -2, c: 15 },
+  { r: -2, c: -2 },
+  { r: 15, c: -2 },
+  { r: 15, c: 15 },
 ];
 
 export const HOME = [
-  [[3, 9], [4, 9], [5, 9], [6, 9], [7, 9], [8, 9]],
-  [[9, 3], [9, 4], [9, 5], [9, 6], [9, 7], [9, 8]],
-  [[15, 9], [14, 9], [13, 9], [12, 9], [11, 9], [10, 9]],
-  [[9, 15], [9, 14], [9, 13], [9, 12], [9, 11], [9, 10]],
+  [[1, 7], [2, 7], [3, 7], [4, 7], [5, 7], [6, 7]],
+  [[7, 1], [7, 2], [7, 3], [7, 4], [7, 5], [7, 6]],
+  [[13, 7], [12, 7], [11, 7], [10, 7], [9, 7], [8, 7]],
+  [[7, 13], [7, 12], [7, 11], [7, 10], [7, 9], [7, 8]],
 ];
 
 export function trackIndex(side, progress) {
@@ -43,7 +47,7 @@ export function trackIndex(side, progress) {
 }
 
 export function cellColor(trackIdx) {
-  return [0, 3, 2, 1][trackIdx % 4];
+  return [3, 2, 1, 0][trackIdx % 4];
 }
 
 export function coordOf(side, progress, plane = 0) {
