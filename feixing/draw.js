@@ -175,7 +175,7 @@ function homeTile(ctx, r, c, color, inward) {
   ctx.restore();
 }
 
-function hangarOrigin(hangar) {
+function hangarBox(hangar) {
   const { pad, step } = metrics();
   return {
     x: pad + hangar.c * step,
@@ -184,7 +184,7 @@ function hangarOrigin(hangar) {
   };
 }
 
-function hangarPad(ctx, r, c, color, parking) {
+function hangarSpot(ctx, r, c, color) {
   const { step } = metrics();
   const p = pointOf(r, c);
   const radius = step * 0.32;
@@ -194,10 +194,10 @@ function hangarPad(ctx, r, c, color, parking) {
   ctx.fill();
   ctx.beginPath();
   ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
-  ctx.fillStyle = parking ? color.hex : color.soft;
+  ctx.fillStyle = color.hex;
   ctx.fill();
-  ctx.strokeStyle = parking ? color.deep : 'rgba(40, 24, 10, 0.22)';
-  ctx.lineWidth = parking ? 1.4 : 1;
+  ctx.strokeStyle = color.deep;
+  ctx.lineWidth = 1.4;
   ctx.stroke();
   ctx.beginPath();
   ctx.arc(p.x, p.y, radius * 0.42, 0, Math.PI * 2);
@@ -210,10 +210,10 @@ function takeoffAnchor(side) {
   const start = TRACK[START[side]];
   const dest = pointOf(start[0], start[1]);
   const fromCell = {
-    0: [hangar.r + 4, hangar.c + 1],
-    1: [hangar.r + 4, hangar.c + 4],
-    2: [hangar.r + 1, hangar.c + 4],
-    3: [hangar.r + 1, hangar.c + 1],
+    0: [hangar.r + 5, hangar.c + 1],
+    1: [hangar.r + 4, hangar.c + 5],
+    2: [hangar.r, hangar.c + 4],
+    3: [hangar.r + 1, hangar.c],
   }[side];
   const from = pointOf(fromCell[0], fromCell[1]);
   return { from, dest };
@@ -221,21 +221,22 @@ function takeoffAnchor(side) {
 
 function drawTakeoff(ctx, side) {
   const color = COLORS[side];
+  const { step } = metrics();
   const { from, dest } = takeoffAnchor(side);
   const ang = Math.atan2(dest.y - from.y, dest.x - from.x);
-  const tipX = dest.x - Math.cos(ang) * 18;
-  const tipY = dest.y - Math.sin(ang) * 18;
+  const gap = step * 0.42;
+  const tipX = dest.x - Math.cos(ang) * gap;
+  const tipY = dest.y - Math.sin(ang) * gap;
   ctx.save();
-  ctx.strokeStyle = color.deep;
-  ctx.fillStyle = color.hex;
-  ctx.lineWidth = 7;
   ctx.lineCap = 'round';
+  ctx.strokeStyle = '#fff6d8';
+  ctx.lineWidth = 8;
   ctx.beginPath();
   ctx.moveTo(from.x, from.y);
   ctx.lineTo(tipX, tipY);
   ctx.stroke();
-  ctx.strokeStyle = '#fff6d8';
-  ctx.lineWidth = 2.2;
+  ctx.strokeStyle = color.deep;
+  ctx.lineWidth = 4.4;
   ctx.beginPath();
   ctx.moveTo(from.x, from.y);
   ctx.lineTo(tipX, tipY);
@@ -244,9 +245,9 @@ function drawTakeoff(ctx, side) {
   ctx.rotate(ang);
   ctx.fillStyle = color.deep;
   ctx.beginPath();
-  ctx.moveTo(11, 0);
-  ctx.lineTo(-5, 7);
-  ctx.lineTo(-5, -7);
+  ctx.moveTo(10, 0);
+  ctx.lineTo(-6, 6.5);
+  ctx.lineTo(-6, -6.5);
   ctx.closePath();
   ctx.fill();
   ctx.restore();
@@ -317,44 +318,38 @@ export function drawBoard(ctx, game, view) {
   HANGARS.forEach((hangar, side) => {
     if (!game.active.includes(side)) return;
     const color = COLORS[side];
-    const parking = new Set();
+    const box = hangarBox(hangar);
+    const wash = ctx.createLinearGradient(box.x, box.y, box.x + box.size, box.y + box.size);
+    wash.addColorStop(0, color.soft);
+    wash.addColorStop(1, color.hex);
+    ctx.fillStyle = wash;
+    roundRect(ctx, box.x, box.y, box.size, box.size, step * 0.28);
+    ctx.fill();
+    ctx.strokeStyle = color.deep;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
     for (let i = 0; i < 4; i += 1) {
       const [r, c] = coordOf(side, -1, i);
-      parking.add(`${r},${c}`);
-    }
-    for (let r = hangar.r; r < hangar.r + 6; r += 1) {
-      for (let c = hangar.c; c < hangar.c + 6; c += 1) {
-        hangarPad(ctx, r, c, color, parking.has(`${r},${c}`));
+      hangarSpot(ctx, r, c, color);
+      if (game.planes[side][i].progress >= FINISH) {
+        const p = pointOf(r, c);
+        ctx.fillStyle = color.deep;
+        ctx.font = '700 12px "ZCOOL XiaoWei", "Noto Sans TC", serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('至', p.x, p.y + 4);
       }
     }
-    const origin = hangarOrigin(hangar);
-    const labelRow = hangar.r === 0 ? hangar.r + 5 : hangar.r;
-    const label = pointOf(labelRow, hangar.c + 2);
     const caption = `${color.name}機場`;
-    ctx.font = `700 ${Math.max(10, step * 0.24)}px "Noto Sans TC", sans-serif`;
-    const tw = ctx.measureText(caption).width;
-    roundRect(ctx, origin.x + origin.size / 2 - tw / 2 - 6, label.y - step * 0.2, tw + 12, step * 0.4, 8);
-    ctx.fillStyle = 'rgba(255, 250, 241, 0.92)';
-    ctx.fill();
+    const labelY = hangar.r === 0 ? box.y + step * 0.52 : box.y + box.size - step * 0.52;
+    ctx.font = `700 ${Math.max(12, step * 0.28)}px "Noto Sans TC", sans-serif`;
     ctx.fillStyle = color.deep;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(caption, origin.x + origin.size / 2, label.y);
+    ctx.fillText(caption, box.x + box.size / 2, labelY);
     ctx.textBaseline = 'alphabetic';
-    for (let i = 0; i < 4; i += 1) {
-      if (game.planes[side][i].progress < FINISH) continue;
-      const [r, c] = coordOf(side, -1, i);
-      const p = pointOf(r, c);
-      ctx.fillStyle = color.deep;
-      ctx.font = '700 12px "ZCOOL XiaoWei", "Noto Sans TC", serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('至', p.x, p.y + 4);
-    }
   });
 
   drawCircuitBed(ctx);
-
-  game.active.forEach((side) => drawTakeoff(ctx, side));
 
   const startSet = new Set(START);
   const flightSet = new Set(game.active.map((side) => TRACK.findIndex((cell) => (
@@ -366,6 +361,8 @@ export function drawBoard(ctx, game, view) {
     const kind = startSet.has(i) ? 'start' : flightSet.has(i) ? 'flight' : 'track';
     circuitPad(ctx, r, c, COLORS[cellColor(i)], kind);
   }
+
+  game.active.forEach((side) => drawTakeoff(ctx, side));
 
   game.active.forEach((side) => {
     drawHomeLane(ctx, side);
