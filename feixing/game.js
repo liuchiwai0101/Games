@@ -1,0 +1,342 @@
+export const COLORS = [
+  { id: 'r', name: '紅', hex: '#d6453d', deep: '#8d221c', soft: '#f3b2aa' },
+  { id: 'g', name: '綠', hex: '#2f9d62', deep: '#1b6840', soft: '#b7e4c8' },
+  { id: 'b', name: '藍', hex: '#2f74c0', deep: '#1b4a82', soft: '#b7d4f2' },
+  { id: 'y', name: '黃', hex: '#d4a017', deep: '#8a6810', soft: '#f3e0a0' },
+];
+
+export const TRACK = (() => {
+  const cells = [];
+  const add = (r, c) => cells.push([r, c]);
+  for (let r = 6; r <= 8; r += 1) add(r, 0);
+  for (let c = 1; c <= 5; c += 1) add(8, c);
+  for (let r = 9; r <= 14; r += 1) add(r, 6);
+  for (let c = 7; c <= 8; c += 1) add(14, c);
+  for (let r = 13; r >= 9; r -= 1) add(r, 8);
+  for (let c = 9; c <= 14; c += 1) add(8, c);
+  for (let r = 7; r >= 6; r -= 1) add(r, 14);
+  for (let c = 13; c >= 9; c -= 1) add(6, c);
+  for (let r = 5; r >= 0; r -= 1) add(r, 8);
+  for (let c = 7; c >= 6; c -= 1) add(0, c);
+  for (let r = 1; r <= 5; r += 1) add(r, 6);
+  for (let c = 5; c >= 1; c -= 1) add(6, c);
+  return cells;
+})();
+
+export const START = [15, 28, 41, 2];
+export const FINISH = 57;
+export const HOME_LEN = 6;
+
+export const HANGARS = [
+  { r: 9, c: 9 },
+  { r: 0, c: 9 },
+  { r: 0, c: 0 },
+  { r: 9, c: 0 },
+];
+
+export const HOME = [
+  [[13, 7], [12, 7], [11, 7], [10, 7], [9, 7], [8, 7]],
+  [[7, 13], [7, 12], [7, 11], [7, 10], [7, 9], [7, 8]],
+  [[1, 7], [2, 7], [3, 7], [4, 7], [5, 7], [6, 7]],
+  [[7, 1], [7, 2], [7, 3], [7, 4], [7, 5], [7, 6]],
+];
+
+export function trackIndex(side, progress) {
+  return (START[side] + progress) % 52;
+}
+
+export function cellColor(trackIdx) {
+  return (trackIdx + 1) % 4;
+}
+
+export function coordOf(side, progress, plane = 0) {
+  if (progress < 0) {
+    const hangar = HANGARS[side];
+    return [hangar.r + 1 + Math.floor(plane / 2) * 2, hangar.c + 1 + (plane % 2) * 2];
+  }
+  if (progress >= FINISH) return [7, 7];
+  if (progress >= 51) return HOME[side][progress - 51];
+  return TRACK[trackIndex(side, progress)];
+}
+
+export function flightOf(side) {
+  return {
+    from: TRACK[trackIndex(side, 16)],
+    to: TRACK[trackIndex(side, 28)],
+    fromProgress: 16,
+    toProgress: 28,
+  };
+}
+
+function clonePlanes(planes) {
+  return planes.map((side) => side.map((plane) => ({ ...plane })));
+}
+
+export function createGame(options = {}) {
+  const seats = options.seats || 4;
+  const active = seats === 2 ? [0, 2] : [0, 1, 2, 3];
+  return {
+    seats,
+    active,
+    planes: COLORS.map(() => Array.from({ length: 4 }, () => ({ progress: -1 }))),
+    turn: 0,
+    dice: 0,
+    sixes: 0,
+    rolled: false,
+    winner: -1,
+    lastMove: null,
+    ply: 0,
+    rng: options.rng || Math.random,
+  };
+}
+
+export function finishedCount(game, side) {
+  return game.planes[side].filter((plane) => plane.progress >= FINISH).length;
+}
+
+export function hangarCount(game, side) {
+  return game.planes[side].filter((plane) => plane.progress < 0).length;
+}
+
+export function legalPlanes(game, side = game.turn) {
+  if (game.winner >= 0 || !game.rolled) return [];
+  const list = [];
+  game.planes[side].forEach((plane, index) => {
+    if (plane.progress < 0) {
+      if (game.dice === 6) list.push(index);
+    } else if (plane.progress < FINISH) list.push(index);
+  });
+  return list;
+}
+
+function bounceHome(progress, dice) {
+  if (progress <= 50) {
+    const dest = progress + dice;
+    if (dest <= 50) return dest;
+    const into = dest - 50;
+    if (into <= HOME_LEN + 1) return 50 + into;
+    return FINISH - (into - (HOME_LEN + 1));
+  }
+  const dest = progress + dice;
+  if (dest <= FINISH) return dest;
+  return FINISH - (dest - FINISH);
+}
+
+function applyJumpAndFlight(progress) {
+  const events = [];
+  let next = progress;
+  if (next === 16) {
+    next = 28;
+    events.push({ type: 'fly', progress: next });
+    if (next + 4 <= 50) {
+      next += 4;
+      events.push({ type: 'jump', progress: next });
+    }
+    return { progress: next, events };
+  }
+  if (next > 0 && next <= 50 && next % 4 === 0 && next + 4 <= 50) {
+    next += 4;
+    events.push({ type: 'jump', progress: next });
+    if (next === 16) {
+      next = 28;
+      events.push({ type: 'fly', progress: next });
+    }
+  }
+  return { progress: next, events };
+}
+
+function occupants(game, side, progress) {
+  if (progress < 0 || progress >= 51) return [];
+  const idx = trackIndex(side, progress);
+  const found = [];
+  game.active.forEach((other) => {
+    if (other === side) return;
+    game.planes[other].forEach((plane, planeIndex) => {
+      if (plane.progress >= 0 && plane.progress < 51 && trackIndex(other, plane.progress) === idx) {
+        found.push({ side: other, plane: planeIndex });
+      }
+    });
+  });
+  return found;
+}
+
+function homeCrossHits(game, mover, from, to) {
+  const hits = [];
+  const [r1, c1] = from;
+  const [r2, c2] = to;
+  game.active.forEach((side) => {
+    if (side === mover) return;
+    game.planes[side].forEach((plane, planeIndex) => {
+      if (plane.progress < 51 || plane.progress >= FINISH) return;
+      const [r, c] = HOME[side][plane.progress - 51];
+      const minR = Math.min(r1, r2);
+      const maxR = Math.max(r1, r2);
+      const minC = Math.min(c1, c2);
+      const maxC = Math.max(c1, c2);
+      const onLine = r1 === r2
+        ? r === r1 && c > minC && c < maxC
+        : c1 === c2
+          ? c === c1 && r > minR && r < maxR
+          : Math.abs((r - r1) * (c2 - c1) - (c - c1) * (r2 - r1)) <= 1
+            && r >= minR && r <= maxR && c >= minC && c <= maxC
+            && !(r === r1 && c === c1) && !(r === r2 && c === c2);
+      if (onLine) hits.push({ side, plane: planeIndex });
+    });
+  });
+  return hits;
+}
+
+function nextTurn(game) {
+  const order = game.active;
+  const at = order.indexOf(game.turn);
+  return order[(at + 1) % order.length];
+}
+
+export function roll(game, forced) {
+  if (game.winner >= 0 || game.rolled) return game;
+  const dice = forced || 1 + Math.floor(game.rng() * 6);
+  const sixes = dice === 6 ? game.sixes + 1 : 0;
+  if (sixes >= 3) {
+    const planes = clonePlanes(game.planes);
+    const last = game.lastMove;
+    if (last && last.type === 'move' && last.side === game.turn && planes[last.side][last.plane].progress < FINISH) {
+      planes[last.side][last.plane] = { progress: -1 };
+    }
+    return {
+      ...game,
+      planes,
+      dice: 6,
+      sixes: 0,
+      rolled: false,
+      turn: nextTurn(game),
+      lastMove: { type: 'triple', side: game.turn },
+      ply: game.ply + 1,
+    };
+  }
+  const next = { ...game, dice, sixes, rolled: true, lastMove: null };
+  if (!legalPlanes(next).length) {
+    const again = dice === 6;
+    return {
+      ...next,
+      rolled: false,
+      sixes: again ? sixes : 0,
+      turn: again ? game.turn : nextTurn(game),
+      lastMove: { type: 'pass', side: game.turn, dice },
+    };
+  }
+  return next;
+}
+
+export function movePlane(game, planeIndex) {
+  if (game.winner >= 0 || !game.rolled) return game;
+  const side = game.turn;
+  if (!legalPlanes(game).includes(planeIndex)) return game;
+  const planes = clonePlanes(game.planes);
+  const plane = planes[side][planeIndex];
+  const events = [];
+  let progress = plane.progress;
+  const overshot = progress >= 0 && (
+    (progress <= 50 && progress + game.dice > FINISH)
+    || (progress > 50 && progress + game.dice > FINISH)
+  );
+  if (progress < 0) {
+    progress = 0;
+    events.push({ type: 'takeoff', progress });
+  } else {
+    progress = bounceHome(progress, game.dice);
+    events.push({ type: overshot ? 'bounce' : 'step', progress });
+    if (!overshot && progress <= 50) {
+      const extra = applyJumpAndFlight(progress);
+      progress = extra.progress;
+      events.push(...extra.events);
+    }
+  }
+  planes[side][planeIndex] = { progress };
+
+  const captured = [];
+  if (progress < 51) {
+    occupants({ ...game, planes }, side, progress).forEach((hit) => {
+      planes[hit.side][hit.plane] = { progress: -1 };
+      captured.push(hit);
+    });
+  }
+  if (events.some((event) => event.type === 'fly')) {
+    const path = flightOf(side);
+    homeCrossHits({ ...game, planes }, side, path.from, path.to).forEach((hit) => {
+      if (planes[hit.side][hit.plane].progress >= 0) {
+        planes[hit.side][hit.plane] = { progress: -1 };
+        captured.push(hit);
+      }
+    });
+  }
+
+  const won = planes[side].every((item) => item.progress >= FINISH);
+  const extra = game.dice === 6 && !won;
+  return {
+    ...game,
+    planes,
+    rolled: false,
+    dice: game.dice,
+    sixes: extra ? game.sixes : 0,
+    turn: extra ? side : nextTurn(game),
+    winner: won ? side : -1,
+    lastMove: { type: 'move', side, plane: planeIndex, events, captured, progress },
+    ply: game.ply + 1,
+  };
+}
+
+export function choosePlane(game) {
+  const options = legalPlanes(game);
+  if (!options.length) return -1;
+  const side = game.turn;
+  let best = options[0];
+  let bestScore = -Infinity;
+  for (const index of options) {
+    const preview = movePlane(game, index);
+    const plane = preview.planes[side][index];
+    let score = plane.progress;
+    if (plane.progress >= FINISH) score += 80;
+    if (game.planes[side][index].progress < 0) score += 36;
+    score += (preview.lastMove?.captured.length || 0) * 50;
+    if (preview.lastMove?.events.some((event) => event.type === 'fly')) score += 28;
+    if (preview.lastMove?.events.some((event) => event.type === 'jump')) score += 10;
+    game.active.forEach((other) => {
+      if (other === side) return;
+      game.planes[other].forEach((foe) => {
+        if (foe.progress >= 0 && foe.progress < 51 && plane.progress >= 0 && plane.progress < 51) {
+          const gap = (trackIndex(other, foe.progress) - trackIndex(side, plane.progress) + 52) % 52;
+          if (gap > 0 && gap <= 6) score -= 8;
+        }
+      });
+    });
+    if (score > bestScore) {
+      bestScore = score;
+      best = index;
+    }
+  }
+  return best;
+}
+
+export function demoPlay() {
+  const game = createGame({ seats: 4 });
+  game.planes[0][0].progress = 12;
+  game.planes[0][1].progress = 28;
+  game.planes[0][2].progress = 53;
+  game.planes[1][0].progress = 8;
+  game.planes[1][1].progress = 22;
+  game.planes[2][0].progress = 18;
+  game.planes[2][1].progress = 51;
+  game.planes[3][0].progress = 6;
+  game.planes[3][1].progress = 40;
+  game.turn = 0;
+  game.ply = 27;
+  return game;
+}
+
+export function demoWin() {
+  const game = demoPlay();
+  game.planes[0] = Array.from({ length: 4 }, () => ({ progress: FINISH }));
+  game.winner = 0;
+  game.ply = 64;
+  return game;
+}

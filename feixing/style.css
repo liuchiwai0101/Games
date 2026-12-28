@@ -1,0 +1,308 @@
+:root {
+  color-scheme: dark;
+  --ink: #f4efe4;
+  --muted: #c5d0dc;
+  --brass: #e4c27a;
+  --line: rgba(228, 194, 122, 0.34);
+  --night: #101826;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--night);
+  color: var(--ink);
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "WenQuanYi Micro Hei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+}
+
+button, a { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: transparent; }
+button:disabled { cursor: default; opacity: 0.45; }
+
+.field {
+  min-height: 100dvh;
+  max-width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(640px, 100%) minmax(0, 1fr);
+  background:
+    radial-gradient(900px 480px at 50% 0%, rgba(228, 194, 122, 0.1), transparent 58%),
+    #0c1420;
+}
+
+.wing {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: 32px 18px;
+  color: var(--brass);
+  letter-spacing: 0.28em;
+  text-align: center;
+}
+
+.wing p, .wing span { margin: 0; font-size: 14px; }
+.wing strong {
+  font-family: "ZCOOL XiaoWei", serif;
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+}
+
+.app {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: 8px;
+  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, #182333, #101826 48%, #0d1520);
+  box-shadow: inset 0 0 0 1px rgba(228, 194, 122, 0.2);
+  user-select: none;
+}
+
+.top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+}
+
+.brand { text-align: center; min-width: 0; }
+
+.eyebrow {
+  margin: 0;
+  color: var(--brass);
+  font-size: 11px;
+  letter-spacing: 0.34em;
+}
+
+h1 {
+  margin: 0;
+  font-family: "ZCOOL XiaoWei", "Noto Serif TC", serif;
+  font-size: clamp(28px, 6vw, 42px);
+  font-weight: 400;
+  letter-spacing: 0.16em;
+}
+
+.actions { display: flex; gap: 6px; justify-content: flex-end; }
+
+.ghost, .textbtn {
+  min-height: 40px;
+  border-radius: 999px;
+  padding: 0 12px;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  border: 1px solid var(--line);
+  background: rgba(10, 16, 26, 0.72);
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+}
+
+.textbtn.is-muted { opacity: 0.45; }
+
+.hud, .homes, .dock {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 3px;
+  min-width: 132px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(8, 12, 20, 0.62);
+}
+
+.modes button {
+  min-height: 34px;
+  border-radius: 999px;
+  padding: 0 10px;
+  letter-spacing: 0.1em;
+}
+
+.modes button.on {
+  background: linear-gradient(180deg, #f4e7c8, #d7b56a 48%, #b8893e);
+  color: #1c140c;
+  font-weight: 800;
+}
+
+.chip, .homechip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(244, 240, 232, 0.04);
+}
+
+.homechip i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+}
+
+.stage {
+  width: min(560px, 100%);
+  margin: 0 auto;
+}
+
+.bezel {
+  position: relative;
+  padding: 8px;
+  border-radius: 28px;
+  background: linear-gradient(180deg, #2a3a52, #152033);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 20px;
+  touch-action: manipulation;
+}
+
+.veil {
+  position: absolute;
+  inset: 8px;
+  display: grid;
+  place-items: center;
+  border-radius: 20px;
+  background: rgba(8, 12, 20, 0.62);
+  backdrop-filter: blur(6px);
+}
+
+.veil[hidden] { display: none !important; }
+
+.card {
+  width: min(320px, calc(100% - 24px));
+  padding: 18px 16px 16px;
+  border-radius: 22px;
+  text-align: center;
+  background: linear-gradient(180deg, rgba(24, 34, 50, 0.96), rgba(12, 18, 28, 0.96));
+  border: 1px solid var(--line);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4);
+}
+
+.chop {
+  width: 92px;
+  height: 92px;
+  margin: 0 auto 4px;
+  transform: rotate(-12deg);
+}
+
+.chop svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.chop[hidden] { display: none !important; }
+.veil.end .chop { animation: stamp 0.55s cubic-bezier(0.15, 1.5, 0.3, 1) both; }
+
+@keyframes stamp {
+  0% { transform: rotate(-26deg) scale(1.7); opacity: 0; }
+  62% { transform: rotate(-8deg) scale(0.9); opacity: 1; }
+  100% { transform: rotate(-12deg) scale(1); opacity: 1; }
+}
+
+.kicker {
+  margin: 0;
+  color: var(--brass);
+  font-size: 12px;
+  letter-spacing: 0.34em;
+}
+
+.card h2 {
+  margin: 6px 0 8px;
+  font-family: "ZCOOL XiaoWei", serif;
+  font-size: 36px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+}
+
+.card p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.65;
+  font-size: 14px;
+}
+
+.cta {
+  margin-top: 12px;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f4e7c8, #d7b56a 48%, #b8893e);
+  color: #1c140c;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+.hint, .keys, .status {
+  color: var(--muted);
+  text-align: center;
+}
+
+.hint { margin-top: 8px; font-size: 12px; }
+.status { margin: 4px 0 0; min-height: 1.5em; }
+.keys { margin: 0; font-size: 12px; letter-spacing: 0.04em; }
+
+.dicebtn { min-width: 132px; }
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+@media (max-width: 980px) {
+  .field { display: block; }
+  .wing { display: none; }
+  .app { width: min(640px, 100%); margin: 0 auto; }
+}
+
+@media (max-width: 520px) {
+  .app { padding-left: 8px; padding-right: 8px; }
+  .eyebrow { letter-spacing: 0.18em; }
+  h1 { font-size: 28px; letter-spacing: 0.12em; }
+  .textbtn, .ghost { padding: 0 8px; letter-spacing: 0.04em; min-height: 36px; }
+  .keys { display: none; }
+  .card { padding: 12px; }
+  .card h2 { font-size: 30px; }
+  .stage { width: 100%; }
+  .hud { gap: 4px; }
+  .modes { min-width: 0; flex: 1 1 140px; }
+  .chip { min-height: 32px; padding: 2px 8px; font-size: 13px; }
+  .homechip { min-height: 30px; font-size: 12px; padding: 2px 8px; }
+}
+
+@media (max-height: 760px) {
+  .app { justify-content: flex-start; gap: 6px; }
+  .eyebrow, .keys { display: none; }
+  h1 { font-size: 26px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .veil.end .chop { animation: none; }
+}
