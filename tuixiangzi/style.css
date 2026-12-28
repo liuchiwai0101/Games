@@ -113,7 +113,7 @@ button:disabled { cursor: default; }
 }
 
 .ghost, .textbtn {
-  min-height: 36px;
+  min-height: 40px;
   border-radius: 999px;
   padding: 0 10px;
   letter-spacing: 0.08em;
@@ -207,6 +207,8 @@ button:disabled { cursor: default; }
 .stage { width: auto; margin: 0; }
 
 .bezel {
+  position: relative;
+  overflow: hidden;
   padding: 12px 12px 10px;
   border-radius: 22px;
   background:
@@ -235,6 +237,7 @@ button:disabled { cursor: default; }
   width: min(100%, calc(min(68dvh, 520px) * var(--board-ratio, 1)));
   margin: 0 auto;
   aspect-ratio: var(--board-w, 7) / var(--board-h, 5);
+  min-height: 0;
   border-radius: 16px;
   overflow: hidden;
   touch-action: none;
@@ -437,15 +440,14 @@ button:disabled { cursor: default; }
   z-index: 8;
   display: flex;
   justify-content: center;
-  align-items: flex-start;
-  padding: 7% 12px 0;
-  border-radius: 16px;
-  overflow: hidden;
+  align-items: center;
+  padding: 12px;
+  border-radius: 22px;
+  overflow: auto;
   background: linear-gradient(180deg, rgba(8, 10, 16, 0.84) 0%, rgba(8, 10, 16, 0.5) 52%, rgba(8, 10, 16, 0.14) 100%);
 }
 
 .veil.won {
-  padding-top: 4%;
   background: linear-gradient(180deg, rgba(36, 12, 14, 0.8) 0%, rgba(12, 12, 18, 0.46) 48%, rgba(12, 12, 18, 0.08) 100%);
 }
 
@@ -455,12 +457,14 @@ button:disabled { cursor: default; }
 
 .card {
   width: min(300px, calc(100% - 8px));
+  max-height: 100%;
+  overflow: auto;
   padding: 12px 16px 14px;
   text-align: center;
   border-radius: 10px;
   background:
     linear-gradient(180deg, rgba(255, 228, 190, 0.1), rgba(40, 16, 14, 0.18)),
-    rgba(16, 14, 18, 0.94);
+    #141218;
   border: 1.5px solid #e0c48a;
   box-shadow:
     0 0 0 5px rgba(22, 18, 14, 0.72),
@@ -708,13 +712,18 @@ button:disabled { cursor: default; }
   .cabinet .app { gap: 8px; padding-left: 10px; padding-right: 10px; }
   .brand h1 { font-size: 26px; letter-spacing: 0.08em; }
   .eyebrow { letter-spacing: 0.16em; font-size: 10px; }
-  .textbtn, .ghost { padding: 0 7px; letter-spacing: 0.02em; font-size: 13px; }
+  .textbtn, .ghost { padding: 0 8px; letter-spacing: 0.02em; font-size: 13px; min-height: 40px; }
   .chip { gap: 4px; padding: 6px 6px; }
   .chip strong { font-size: 17px; }
   .chip strong.word { font-size: 13px; }
-  .card h2 { font-size: 32px; }
-  .veil { padding-top: 6%; }
-  .levels button { width: 26px; height: 26px; }
+  .card { padding: 10px 12px 12px; }
+  .card h2 { font-size: 30px; }
+  .chop { width: 64px; height: 64px; }
+  .result strong { font-size: 40px; }
+  .veil { padding: 10px; }
+  .levels { gap: 6px; }
+  .levels button { width: 34px; height: 34px; font-size: 13px; }
+  .board { min-height: 0; }
 }
 
 @media (max-height: 760px) {
@@ -726,6 +735,8 @@ button:disabled { cursor: default; }
   .eyebrow, .keys { display: none; }
   .brand h1 { font-size: 28px; }
   .chip { min-height: 34px; }
+  .board { min-height: 0; }
+  .pad button { height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
