@@ -52,7 +52,7 @@ export function cellColor(trackIdx) {
 export function coordOf(side, progress, plane = 0) {
   if (progress < 0) {
     const hangar = HANGARS[side];
-    return [hangar.r + 1 + Math.floor(plane / 2) * 2, hangar.c + 1 + (plane % 2) * 2];
+    return [hangar.r + 2 + Math.floor(plane / 2), hangar.c + 2 + (plane % 2)];
   }
   if (progress >= FINISH) return [7, 7];
   if (progress >= 51) return HOME[side][progress - 51];
