@@ -108,10 +108,21 @@ function saveBest() {
   }
 }
 
+function touchUi() {
+  return getComputedStyle(document.querySelector('.pad')).display !== 'none';
+}
+
 function resize() {
-  const frame = boardEl.parentElement;
-  const maxW = Math.max(120, frame.clientWidth - 2);
-  const maxH = Math.max(240, frame.clientHeight - 2);
+  const stage = boardEl.closest('.stage');
+  const side = document.querySelector('.side');
+  const bezel = boardEl.closest('.bezel');
+  const play = document.querySelector('.play');
+  const gap = parseFloat(getComputedStyle(play).columnGap || getComputedStyle(play).gap) || 8;
+  const bezelStyle = getComputedStyle(bezel);
+  const padX = parseFloat(bezelStyle.paddingLeft) + parseFloat(bezelStyle.paddingRight);
+  const padY = parseFloat(bezelStyle.paddingTop) + parseFloat(bezelStyle.paddingBottom);
+  const maxW = Math.max(120, stage.clientWidth - (side?.offsetWidth || 0) - gap - padX - 2);
+  const maxH = Math.max(240, stage.clientHeight - padY - 2);
   cell = Math.max(12, Math.floor(Math.min(maxW / COLS, maxH / ROWS)));
   const cssW = cell * COLS;
   const cssH = cell * ROWS;
@@ -168,10 +179,11 @@ function stampBoard() {
 }
 
 function veilCopyFor() {
+  const touch = touchUi();
   if (mode === 'pause') {
     return {
       kicker: '暫停', title: '歇一口氣', copy: '方塊還停在井裡。', cta: '繼續',
-      hint: '空白鍵或 P 繼續', status: '已暫停', live: '暫停。',
+      hint: touch ? '點繼續' : '空白鍵或 P 繼續', status: '已暫停', live: '暫停。',
     };
   }
   if (mode === 'lost') {
@@ -180,7 +192,7 @@ function veilCopyFor() {
       title: '這一盤終了',
       copy: `消去 ${game.lines} 行，升到等級 ${game.level + 1}。`,
       cta: '再來一局',
-      hint: '空白鍵再來',
+      hint: touch ? '點再來一局' : '空白鍵再來',
       status: '井滿了',
       live: `這一盤終了。得分 ${game.score}，消去 ${game.lines} 行。`,
     };
@@ -190,7 +202,7 @@ function veilCopyFor() {
     title: '俄羅斯方塊',
     copy: '移動、旋轉、落下。\n填滿整行就消去。堆到頂就結束。',
     cta: '開局',
-    hint: '方向鍵移動旋轉，空白鍵直落',
+    hint: touch ? '下面的鍵移動、旋轉、落下' : '方向鍵移動旋轉，空白鍵直落',
     status: '按開局開始',
     live: '開局前。移動、旋轉、落下，消掉整行。',
   };
@@ -501,6 +513,7 @@ document.querySelectorAll('.pad button').forEach((btn) => {
   const kind = btn.dataset.act;
   btn.addEventListener('pointerdown', (event) => {
     event.preventDefault();
+    btn.setPointerCapture(event.pointerId);
     unlock();
     if (kind === 'left' || kind === 'right') {
       holdDir = kind === 'left' ? -1 : 1;
@@ -516,7 +529,6 @@ document.querySelectorAll('.pad button').forEach((btn) => {
   };
   btn.addEventListener('pointerup', release);
   btn.addEventListener('pointercancel', release);
-  btn.addEventListener('pointerleave', release);
 });
 
 boardEl.addEventListener('pointerdown', (event) => {
@@ -544,7 +556,7 @@ window.addEventListener('keydown', (event) => onKey(event, true));
 window.addEventListener('keyup', (event) => onKey(event, false));
 window.addEventListener('resize', () => { resize(); preview(); });
 if (window.ResizeObserver) {
-  new ResizeObserver(() => { resize(); preview(); }).observe(boardEl.parentElement);
+  new ResizeObserver(() => { resize(); preview(); }).observe(boardEl.closest('.stage'));
 }
 
 resize();
