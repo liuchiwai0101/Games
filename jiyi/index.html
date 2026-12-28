@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>記憶翻牌</title>
+    <meta name="description" content="記憶翻牌。翻開兩張牌，相同的留下，不同的蓋回去。全部成對就過關。" />
+    <meta name="theme-color" content="#12080a" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Outfit:wght@500;700;800&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../play.css" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="salon">
+      <aside class="wing wing-left" aria-hidden="true">
+        <svg class="lacquer" viewBox="0 0 360 980" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="nightL" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#2a1216" />
+              <stop offset="0.55" stop-color="#16090c" />
+              <stop offset="1" stop-color="#0c0608" />
+            </linearGradient>
+            <radialGradient id="lampL" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#f3d7a0" stop-opacity="0.55" />
+              <stop offset="1" stop-color="#f3d7a0" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="goldL" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f0d7a0" />
+              <stop offset="1" stop-color="#a67a38" />
+            </linearGradient>
+          </defs>
+          <rect width="360" height="980" fill="url(#nightL)" />
+          <circle cx="250" cy="150" r="86" fill="url(#lampL)" />
+          <g fill="none" stroke="url(#goldL)" stroke-opacity="0.38" stroke-width="1.4">
+            <path d="M28 28 H332 V952 H28 Z" />
+            <path d="M42 42 H318 V938 H42 Z" />
+          </g>
+          <g transform="translate(180 430)">
+            <rect x="-62" y="-86" width="124" height="172" rx="14" fill="#7a1d22" />
+            <rect x="-54" y="-78" width="108" height="156" rx="10" fill="none" stroke="#e6c98a" stroke-opacity="0.55" />
+            <circle r="28" fill="none" stroke="#e6c98a" stroke-width="1.6" />
+            <circle r="18" fill="none" stroke="#e6c98a" stroke-opacity="0.7" />
+            <text y="8" text-anchor="middle" fill="#f0d7a0" font-family="ZCOOL XiaoWei, serif" font-size="22">記</text>
+          </g>
+          <g fill="#f0d7a0" opacity="0.55">
+            <circle class="spark" cx="70" cy="220" r="1.6" />
+            <circle class="spark" cx="290" cy="280" r="1.3" />
+            <circle class="spark" cx="88" cy="760" r="1.8" />
+            <circle class="spark" cx="270" cy="820" r="1.2" />
+          </g>
+        </svg>
+        <p class="wing-title">記憶</p>
+        <p class="wing-note">翻開兩張<br />相同留下</p>
+      </aside>
+
+      <div class="app">
+        <header class="top">
+          <a class="ghost" href="../">遊戲</a>
+          <div class="brand">
+            <p class="eyebrow">紙牌</p>
+            <h1>記憶翻牌</h1>
+          </div>
+          <div class="actions">
+            <button type="button" id="pause" class="textbtn" aria-pressed="false">暫停</button>
+            <button type="button" id="mute" class="textbtn" aria-pressed="false" aria-label="關閉聲音">聲音</button>
+            <button type="button" id="reset" class="textbtn">重開</button>
+          </div>
+        </header>
+
+        <section class="hud" aria-label="牌局">
+          <div class="chip"><span>成對</span><strong id="found">0/8</strong></div>
+          <div class="chip"><span>時間</span><strong id="time">0:00</strong></div>
+          <div class="chip" id="comboChip"><span>連對</span><strong id="combo">0</strong></div>
+          <div class="chip" id="scoreChip"><span>分數</span><strong id="score">0</strong></div>
+        </section>
+        <div class="meterline" id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0" aria-label="已成 0 對，共 8 對">
+          <i id="progressBar"></i>
+        </div>
+
+        <div class="levels" role="group" aria-label="難度">
+          <button type="button" class="level" data-level="easy">初級</button>
+          <button type="button" class="level on" data-level="mid">中級</button>
+          <button type="button" class="level" data-level="hard">高級</button>
+        </div>
+
+        <main class="stage">
+          <div class="bezel">
+            <div class="tray" id="tray">
+              <div id="grid" class="grid" role="group" aria-label="牌面"></div>
+              <canvas id="fx" aria-hidden="true"></canvas>
+              <p id="banner" class="banner" hidden>成對</p>
+            </div>
+          </div>
+        </main>
+
+        <div class="toolbar">
+          <button type="button" id="hint" class="textbtn">提示</button>
+          <p id="status" class="status" aria-live="polite">點開始。翻開兩張牌，相同的留下。</p>
+          <button type="button" id="peek" class="textbtn">再看</button>
+        </div>
+        <p id="keys" class="keys">方向鍵移動　Enter 翻牌　H 提示　P 暫停　M 靜音　R 重開</p>
+
+        <div id="veil" class="veil" role="dialog" aria-modal="true" aria-labelledby="veilTitle">
+          <div class="card">
+            <div id="seal" class="chop" hidden>
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <defs>
+                  <filter id="ink" x="-20%" y="-20%" width="140%" height="140%">
+                    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" result="noise" />
+                    <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.5" />
+                  </filter>
+                </defs>
+                <g filter="url(#ink)">
+                  <circle cx="60" cy="60" r="54" fill="none" stroke="#b4231c" stroke-width="3.4" />
+                  <circle cx="60" cy="60" r="44" fill="none" stroke="#b4231c" stroke-width="1.5" />
+                  <text x="60" y="76" text-anchor="middle" fill="#b4231c" font-family="ZCOOL XiaoWei, serif" font-size="48">成</text>
+                </g>
+              </svg>
+            </div>
+            <p id="kicker" class="kicker">開匣</p>
+            <h2 id="veilTitle">記憶翻牌</h2>
+            <p id="resultTime" class="result" hidden><span>用時</span><strong>0:00</strong></p>
+            <p id="resultScore" class="result scoreline" hidden><span>分數</span><strong>0</strong></p>
+            <p id="veilCopy">翻開兩張牌。相同的留下，不同的蓋回去。全部成對就過關。</p>
+            <div class="veil-levels" role="group" aria-label="難度">
+              <button type="button" class="level" data-level="easy">初級</button>
+              <button type="button" class="level on" data-level="mid">中級</button>
+              <button type="button" class="level" data-level="hard">高級</button>
+            </div>
+            <p id="bestLine" class="best">還沒有紀錄</p>
+            <button type="button" id="serve" class="cta">開始</button>
+            <p id="veilHint" class="hint">方向鍵選擇，Enter 翻牌</p>
+          </div>
+        </div>
+      </div>
+
+      <aside class="wing wing-right" aria-hidden="true">
+        <svg class="lacquer" viewBox="0 0 360 980" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="nightR" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#241014" />
+              <stop offset="1" stop-color="#0c0608" />
+            </linearGradient>
+            <linearGradient id="ivory" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fffaf0" />
+              <stop offset="1" stop-color="#f0e2cc" />
+            </linearGradient>
+          </defs>
+          <rect width="360" height="980" fill="url(#nightR)" />
+          <g fill="none" stroke="#e6c98a" stroke-opacity="0.28" stroke-width="1.4">
+            <path d="M28 28 H332 V952 H28 Z" />
+            <path d="M42 42 H318 V938 H42 Z" />
+          </g>
+          <g>
+            <rect x="86" y="292" width="188" height="78" rx="14" fill="url(#ivory)" />
+            <rect x="86" y="292" width="188" height="78" rx="14" fill="none" stroke="#e6c98a" stroke-width="2" />
+            <text x="180" y="344" text-anchor="middle" fill="#b4233a" font-family="ZCOOL XiaoWei, serif" font-size="42">梅</text>
+          </g>
+          <g>
+            <rect x="108" y="392" width="188" height="78" rx="14" fill="url(#ivory)" />
+            <rect x="108" y="392" width="188" height="78" rx="14" fill="none" stroke="#d7c49a" stroke-width="2" />
+            <text x="202" y="444" text-anchor="middle" fill="#2f7a52" font-family="ZCOOL XiaoWei, serif" font-size="42">蘭</text>
+          </g>
+          <g>
+            <rect x="74" y="492" width="188" height="78" rx="14" fill="url(#ivory)" />
+            <rect x="74" y="492" width="188" height="78" rx="14" fill="none" stroke="#e6c98a" stroke-width="2" />
+            <text x="168" y="544" text-anchor="middle" fill="#1f7a48" font-family="ZCOOL XiaoWei, serif" font-size="42">竹</text>
+          </g>
+          <g fill="#f0d7a0" opacity="0.5">
+            <circle class="spark" cx="64" cy="180" r="1.4" />
+            <circle class="spark" cx="292" cy="240" r="1.7" />
+            <circle class="spark" cx="80" cy="820" r="1.5" />
+            <circle class="spark" cx="300" cy="760" r="1.2" />
+          </g>
+        </svg>
+        <p class="wing-note wing-note-right">不同蓋回<br />全部成對</p>
+      </aside>
+    </div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
