@@ -116,7 +116,7 @@ function takeFromBag(game) {
 }
 
 function spawnPiece(type) {
-  return { type, rot: 0, x: 3, y: 0 };
+  return { type, rot: 0, x: 3, y: HIDDEN };
 }
 
 export function ghostY(board, piece) {
