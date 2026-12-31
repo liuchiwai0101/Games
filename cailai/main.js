@@ -142,10 +142,18 @@ function padValue(name, fallback) {
 
 function fit() {
   const gap = state.cols >= 30 ? 1 : 2;
-  const maxCell = state.cols <= 9 ? 48 : state.cols <= 16 ? 34 : 30;
-  const gridWant = state.cols * maxCell + Math.max(0, state.cols - 1) * gap;
   const bezelPad = padValue('--bezel-pad', 14);
   const trayPad = padValue('--tray-pad', 8);
+  const appPad = padValue('--app-pad', 14);
+  const chromeX = (bezelPad + trayPad + appPad) * 2;
+  const chromeY = window.innerHeight <= 820 ? 196 : 276;
+  const preferred = state.cols <= 9 ? 96 : state.cols <= 16 ? 56 : 42;
+  const roomW = Math.max(160, window.innerWidth);
+  const roomH = Math.max(160, window.innerHeight - chromeY);
+  const cellFromW = (roomW - chromeX - Math.max(0, state.cols - 1) * gap) / state.cols;
+  const cellFromH = (roomH - (bezelPad + trayPad) * 2 - Math.max(0, state.rows - 1) * gap) / state.rows;
+  const maxCell = Math.max(6, Math.min(preferred, cellFromW, cellFromH));
+  const gridWant = state.cols * maxCell + Math.max(0, state.cols - 1) * gap;
   const board = Math.ceil(gridWant + (bezelPad + trayPad) * 2);
   app.style.setProperty('--board', `${board}px`);
   grid.style.gap = `${gap}px`;

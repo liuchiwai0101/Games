@@ -34,7 +34,7 @@ button:disabled { cursor: default; }
 .salon {
   min-height: 100dvh;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) min(560px, 100%) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) min(1040px, 100%, max(720px, calc(100dvh - 160px))) minmax(0, 1fr);
   align-items: stretch;
 }
 
@@ -219,7 +219,7 @@ h1 {
 }
 
 .stage {
-  width: min(100%, calc(100dvh - 236px));
+  width: min(100%, calc(100dvh - 268px));
   max-width: 100%;
   margin: 0 auto;
 }
@@ -486,7 +486,7 @@ h1 {
   .salon { display: block; }
   .wing { display: none; }
   .app {
-    width: min(560px, 100%);
+    width: min(1040px, 100%);
     margin: 0 auto;
     box-shadow: none;
   }
@@ -508,7 +508,7 @@ h1 {
   .result strong { font-size: 36px; }
 }
 
-@media (max-height: 740px) {
+@media (max-height: 820px) {
   .app { justify-content: flex-start; gap: 6px; }
   .eyebrow, .keys { display: none; }
   h1 { font-size: 26px; }

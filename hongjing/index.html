@@ -28,6 +28,7 @@
         display: flex;
         flex-direction: column;
         min-height: 100%;
+        overflow: hidden;
       }
       .bar {
         display: flex;
@@ -62,6 +63,8 @@
       .stage {
         flex: 1;
         min-height: 0;
+        position: relative;
+        overflow: hidden;
         background: #000;
       }
       iframe {
@@ -70,6 +73,20 @@
         height: 100%;
         border: 0;
         background: #000;
+      }
+      /* RA2WEB lays out at 832px and scales itself on a phone. Inside this
+         iframe that scale does not apply, so the dialog is clipped. Give the
+         frame that layout width and scale it to the stage. */
+      @media (max-width: 831px) {
+        iframe {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 832px;
+          height: calc(100% * 832px / 100vw);
+          transform: scale(calc(100vw / 832px));
+          transform-origin: 0 0;
+        }
       }
     </style>
   </head>

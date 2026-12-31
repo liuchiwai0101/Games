@@ -39,7 +39,7 @@ button:disabled { opacity: 0.38; cursor: default; }
 .desk {
   min-height: 100dvh;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) min(560px, 100%) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) min(1040px, 100%, max(720px, calc(100dvh - 160px))) minmax(0, 1fr);
   align-items: stretch;
 }
 

@@ -32,7 +32,7 @@ button:disabled { cursor: default; }
   min-height: 100dvh;
   max-width: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) min(460px, 100%) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) min(980px, 100%, max(720px, calc(100dvh - 160px))) minmax(0, 1fr);
   align-items: stretch;
 }
 
@@ -234,7 +234,7 @@ button:disabled { cursor: default; }
 .board {
   container-type: size;
   position: relative;
-  width: min(100%, calc(min(68dvh, 520px) * var(--board-ratio, 1)));
+  width: min(100%, calc(min(78dvh, 940px) * var(--board-ratio, 1)));
   margin: 0 auto;
   aspect-ratio: var(--board-w, 7) / var(--board-h, 5);
   min-height: 0;

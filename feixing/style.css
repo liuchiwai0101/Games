@@ -34,7 +34,7 @@ button:disabled { cursor: default; opacity: 0.45; }
   height: 100dvh;
   max-width: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) min(640px, 100%, calc(100dvh - 168px)) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) min(1040px, 100%, max(640px, calc(100dvh - 120px))) minmax(0, 1fr);
   background:
     radial-gradient(900px 480px at 50% 0%, rgba(228, 194, 122, 0.1), transparent 58%),
     #0c1420;
@@ -180,7 +180,7 @@ h1 {
 .stage {
   flex: 1 1 auto;
   min-height: 0;
-  width: min(600px, 100%);
+  width: min(100%, max(600px, calc(100dvh - 280px)));
   margin: 0 auto;
   container-type: size;
   display: grid;
