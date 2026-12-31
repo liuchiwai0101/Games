@@ -30,7 +30,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   height: 100dvh;
   max-width: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) min(560px, 100%) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) min(760px, 100%, calc(100dvh - 80px)) minmax(0, 1fr);
 }
 
 .wing {
@@ -247,7 +247,7 @@ h1 {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
   align-items: stretch;
-  width: min(100%, 460px);
+  width: min(100%, 680px);
   max-width: 100%;
   height: auto;
   max-height: 100%;

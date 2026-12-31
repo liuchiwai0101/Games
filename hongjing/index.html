@@ -71,6 +71,25 @@
         border: 0;
         background: #000;
       }
+      /* Phone iframe is narrower than the 800px splash art, so the sides crop.
+         Lay the frame out at that art width and scale it to the stage.
+         Height grows with the scale so the splash stays centered and full-width. */
+      @media (max-width: 799px) {
+        body { overflow: hidden; }
+        .stage {
+          position: relative;
+          overflow: hidden;
+        }
+        iframe {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 800px;
+          height: calc(100% * 800px / 100vw);
+          transform: scale(calc(100vw / 800px));
+          transform-origin: 0 0;
+        }
+      }
     </style>
   </head>
   <body>

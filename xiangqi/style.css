@@ -38,7 +38,7 @@ button:disabled { cursor: default; }
 }
 
 .app {
-  width: min(520px, 100%);
+  width: min(960px, 100%);
   margin: 0 auto;
   min-width: 0;
   min-height: 100dvh;
@@ -246,7 +246,7 @@ h1 {
 
 .board {
   position: relative;
-  width: min(100%, calc((100dvh - 236px) * 8 / 10));
+  width: min(100%, calc((100dvh - 280px) * 8 / 10));
   margin-inline: auto;
   aspect-ratio: 8 / 10;
   border-radius: 8px;
@@ -784,11 +784,11 @@ h1 {
 @media (min-width: 981px) {
   .study {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) min(520px, 100%) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) min(960px, 100%, calc((100dvh - 160px) * 0.8 + 48px)) minmax(0, 1fr);
     align-items: stretch;
   }
 
-  .app { width: auto; }
+  .app { width: 100%; }
 
   .wall {
     display: flex;
@@ -824,11 +824,11 @@ h1 {
   .card h2 { font-size: 32px; letter-spacing: 0.12em; }
 }
 
-@media (max-height: 760px) {
+@media (max-height: 820px) {
   .eyebrow, .keys { display: none; }
   .app { gap: 6px; justify-content: flex-start; }
   h1 { font-size: 28px; }
-  .board { width: min(100%, calc((100dvh - 188px) * 8 / 10)); }
+  .board { width: min(100%, calc((100dvh - 220px) * 8 / 10)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

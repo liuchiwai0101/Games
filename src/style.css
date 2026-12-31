@@ -36,7 +36,7 @@ button { cursor: pointer; border: 0; background: transparent; }
 .case {
   min-height: 100dvh;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) min(520px, 100%) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) min(1040px, 100%, max(720px, calc(100dvh - 160px))) minmax(0, 1fr);
   align-items: stretch;
 }
 
@@ -570,7 +570,11 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 }
 
 @media (max-width: 420px) {
-  .case .app { gap: 8px; }
+  .case .app {
+    gap: 6px;
+    padding-top: max(8px, env(safe-area-inset-top));
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
   h1 { font-size: 26px; letter-spacing: 0.08em; }
   .eyebrow { letter-spacing: 0.16em; }
   .ghost, .solid { padding-inline: 10px; letter-spacing: 0.06em; }
@@ -579,6 +583,10 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   .banner p { font-size: 24px; letter-spacing: 0.08em; }
   .card { padding: 14px 12px 12px; }
   .seg button { padding-inline: 10px; letter-spacing: 0.04em; }
+  .well { width: min(100%, calc((100dvh - 430px) * 0.8)); }
+  .dock { padding: 8px; }
+  .row { margin-top: 6px; gap: 6px; }
+  .hint { font-size: 12px; line-height: 1.35; }
 }
 
 @media (max-height: 740px) {

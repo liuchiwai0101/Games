@@ -741,7 +741,7 @@ h1 {
   .result-time strong { font-size: 48px; }
 }
 
-@media (max-height: 700px) {
+@media (max-height: 820px) {
   .app { justify-content: flex-start; gap: 8px; padding-top: max(8px, env(safe-area-inset-top)); }
   .eyebrow { display: none; }
   .keys { display: none; }
